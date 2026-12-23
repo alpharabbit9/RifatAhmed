@@ -21,6 +21,8 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionEyebrow } from "@/components/ui/section-eyebrow";
+import { Section3D } from "@/components/motion/three/section-3d";
 import { RollingLines, RollingText } from "@/components/motion/rolling-text";
 import { SectionScrollFx } from "@/components/motion/gsap/section-scroll-fx";
 import {
@@ -53,26 +55,6 @@ const CONTAINER =
   "mx-auto w-full max-w-[1440px] px-[max(20px,5vw)] xl:px-[60px]";
 
 /* -------------------------------------------------------------------------- */
-/* Section eyebrow — "01 — About Me"                                          */
-/* -------------------------------------------------------------------------- */
-
-function Eyebrow({ index, label }: { index: string; label: string }) {
-  return (
-    <Reveal amount={0.6} distance={16}>
-      <p className="flex items-center gap-4">
-        <span className="font-display text-[13px] leading-none text-primary">
-          {index}
-        </span>
-        <span className="h-px w-10 bg-primary/60" />
-        <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-subtle">
-          {label}
-        </span>
-      </p>
-    </Reveal>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Story                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -85,16 +67,18 @@ function Story({ about }: { about: AboutContent }) {
       {/* Display heading — rolls in line by line, drifts slowest. */}
       <div className="lg:col-span-5">
         <ParallaxLayer depth={38}>
-          <RollingLines
-            lines={headingLines}
-            accentLast
-            lineClassName={cn(
-              "font-display uppercase text-foreground",
-              "text-[clamp(3rem,7.5vw,4.5rem)] leading-[0.98] tracking-[0.008em]",
-            )}
-          />
+          <h2>
+            <RollingLines
+              lines={headingLines}
+              accentLast
+              lineClassName={cn(
+                "font-display uppercase text-foreground",
+                "text-[clamp(3rem,7.5vw,4.5rem)] leading-[0.98] tracking-[0.008em]",
+              )}
+            />
+          </h2>
           <Reveal delay={0.15} distance={14}>
-            <span className="mt-8 block h-px w-16 bg-primary" />
+            <span className="mt-8 block h-px w-16 bg-accent-text" />
           </Reveal>
         </ParallaxLayer>
       </div>
@@ -132,8 +116,11 @@ function Education({ entries }: { entries: EducationEntry[] }) {
   if (entries.length === 0) return null;
 
   return (
-    <div className="mt-16 lg:mt-20">
-      <RevealGroup stagger={0.1} className="grid gap-4 sm:grid-cols-2">
+    <div>
+      <RevealGroup
+        stagger={0.1}
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1"
+      >
         {entries.map((entry) => (
           <RevealItem key={entry.id}>
             <article
@@ -149,7 +136,7 @@ function Education({ entries }: { entries: EducationEntry[] }) {
               />
 
               <div className="relative flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
                   <GraduationCap className="h-[18px] w-[18px]" strokeWidth={1.75} />
                 </span>
 
@@ -243,10 +230,10 @@ function SkillGroupCard({ group, index }: { group: SkillGroup; index: number }) 
         />
 
         <div className="relative flex items-center justify-between">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border-light text-foreground-muted transition-colors duration-500 group-hover:border-primary/50 group-hover:text-primary">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border-light text-foreground-muted transition-colors duration-500 group-hover:border-primary/50 group-hover:text-accent-text">
             <Icon className="h-5 w-5" strokeWidth={1.75} />
           </span>
-          <span className="font-display text-[2.2rem] leading-none text-foreground/12 transition-colors duration-500 group-hover:text-primary/70">
+          <span className="font-display text-[2.2rem] leading-none text-foreground/12 transition-colors duration-500 group-hover:text-accent-text/70">
             {ordinal}
           </span>
         </div>
@@ -301,6 +288,13 @@ export function AboutSectionContent({
     () => groups.flatMap((group) => group.skills.map((skill) => skill.label)),
     [groups],
   );
+  const stackOrbits = React.useMemo(
+    () =>
+      groups
+        .map((group) => group.skills.map((skill) => skill.label))
+        .filter((labels) => labels.length > 0),
+    [groups],
+  );
 
   return (
     <ParallaxScene
@@ -333,13 +327,26 @@ export function AboutSectionContent({
 
       <div className={cn(CONTAINER, "relative z-10")}>
         {/* ---------------- Part one — the story ---------------- */}
-        <Eyebrow index="01" label={about.eyebrow} />
+        <Reveal amount={0.6} distance={16}>
+          <SectionEyebrow>{about.eyebrow}</SectionEyebrow>
+        </Reveal>
 
-        <div className="mt-10 lg:mt-14">
+        <div className="relative mt-10 lg:mt-14">
           <Story about={about} />
         </div>
 
-        <Education entries={education} />
+        <div className="mt-16 grid gap-x-6 gap-y-8 lg:mt-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <Education entries={education} />
+          </div>
+          {/* The stack in orbit, leading into the full list further down. */}
+          {stackOrbits.length > 0 && (
+            <Section3D
+              scene={{ kind: "stack", groups: stackOrbits }}
+              className="h-[300px] sm:h-[380px] lg:col-span-7 lg:h-[420px]"
+            />
+          )}
+        </div>
 
         {/* ---------------- The band between ---------------- */}
         <SkillMarquee labels={marqueeLabels} />
@@ -347,7 +354,9 @@ export function AboutSectionContent({
         {/* ---------------- Part two — the stack ---------------- */}
         {groups.length > 0 && (
           <div className="mt-20 lg:mt-28">
-            <Eyebrow index="02" label={about.stack_eyebrow} />
+            <Reveal amount={0.6} distance={16}>
+              <SectionEyebrow>{about.stack_eyebrow}</SectionEyebrow>
+            </Reveal>
 
             <div className="mt-8 grid gap-x-6 gap-y-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-7">

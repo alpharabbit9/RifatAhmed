@@ -128,7 +128,7 @@ export function AdminNavLinks({ unreadCount }: { unreadCount: number }) {
             <Icon
               className={cn(
                 "relative h-4 w-4 shrink-0 transition-colors",
-                active ? "text-primary" : "text-foreground-subtle",
+                active ? "text-accent-text" : "text-foreground-subtle",
               )}
             />
             <span className="relative whitespace-nowrap">{label}</span>

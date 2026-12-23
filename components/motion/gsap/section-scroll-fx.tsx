@@ -105,7 +105,7 @@ const cinematicExit: EffectSetup = (host, mm) => {
  * an amount proportional to scroll speed, then springs back to square once the
  * page stops. `getVelocity` only reports while scrolling, so a paused
  * `delayedCall` — restarted on every update — is what returns it to zero.
- * Capped at 3° so body copy never becomes hard to read.
+ * Capped at 1.25° so body copy never becomes hard to read.
  */
 const velocitySkew: EffectSetup = (host, mm) => {
   mm.add(MOTION_OK, () => {
@@ -126,7 +126,7 @@ const velocitySkew: EffectSetup = (host, mm) => {
       start: "top bottom",
       end: "bottom top",
       onUpdate: (self) => {
-        setSkew(gsap.utils.clamp(-3, 3, self.getVelocity() / -460));
+        setSkew(gsap.utils.clamp(-1.25, 1.25, self.getVelocity() / -900));
         settle.restart(true);
       },
     });
@@ -222,8 +222,8 @@ const timelineDraw: EffectSetup = (host, mm) => {
  * Within one row the ordinal/title, the summary and the deliverables each
  * travel at their own rate, so the three columns shear apart slightly and
  * recombine as the row passes the middle of the viewport. Depth grows with
- * lane index; the numbers are small on purpose — enough to feel dimensional,
- * not enough to break the row's horizontal alignment.
+ * lane index; the numbers are small on purpose — at the old 12–40px the
+ * deliverables visibly ran into the rule beneath the row.
  */
 const columnLanes: EffectSetup = (host, mm) => {
   mm.add(MOTION_OK_DESKTOP, () => {
@@ -233,7 +233,7 @@ const columnLanes: EffectSetup = (host, mm) => {
       );
 
       lanes.forEach((lane, index) => {
-        const depth = 12 + index * 14;
+        const depth = 4 + index * 5;
 
         gsap.fromTo(
           lane,
@@ -271,7 +271,9 @@ const footerRise: EffectSetup = (host, mm) => {
       scrollTrigger: {
         trigger: host,
         start: "top bottom",
-        end: "top 40%",
+        // The page can't scroll past this, so the columns always finish
+        // rising — "top 40%" was never reached on tall screens.
+        end: "bottom bottom",
         scrub: 0.6,
       },
     });

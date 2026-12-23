@@ -22,7 +22,7 @@ export function SectionLabel({
     <p
       className={cn(
         "font-sans font-semibold uppercase tracking-[0.18em] text-xs",
-        accent ? "text-primary" : "text-foreground-subtle",
+        accent ? "text-accent-text" : "text-foreground-subtle",
         className,
       )}
       {...props}

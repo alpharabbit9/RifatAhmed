@@ -32,7 +32,7 @@ export function StatCard({
       {...props}
     >
       {icon && (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-primary">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
           {icon}
         </span>
       )}

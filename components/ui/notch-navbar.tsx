@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -31,17 +31,54 @@ const NAV_ITEMS = {
   ],
 };
 
+/** Home-page section ids → the nav label they light up. Services has no link
+ *  of its own, so nothing is underlined while it is on screen. */
+const SECTION_LABELS: Record<string, string> = {
+  home: "Home",
+  about: "About",
+  projects: "Projects",
+  experience: "Experience",
+  services: "",
+  contact: "Contact",
+};
+
+/** The label of the section crossing the middle of the viewport. */
+function useSectionLabel(enabled: boolean): string {
+  const [label, setLabel] = useState("Home");
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setLabel(SECTION_LABELS[entry.target.id]);
+        }
+      },
+      // Collapses the observed area to a thin band just above centre, so one
+      // section owns it at a time however tall the sections are.
+      { rootMargin: "-45% 0px -54% 0px" },
+    );
+
+    for (const id of Object.keys(SECTION_LABELS)) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [enabled]);
+
+  return label;
+}
+
 /**
- * Which link is underlined, from the route alone.
- *
- * Only routes are tracked, not scroll position: the sections share one page,
- * so "Home" stands for all of them. `/projects` and `/projects/<slug>` both
- * belong to Projects.
+ * Which link is underlined, from the route. On the home page the sections
+ * share one route, so `useSectionLabel` decides there instead. `/projects`
+ * and `/projects/<slug>` both belong to Projects.
  */
 function activeNavLabel(pathname: string): string {
   if (pathname.startsWith("/projects")) return "Projects";
   if (pathname.startsWith("/achievements")) return "Achievements";
-  return pathname === "/" ? "Home" : "";
+  return "";
 }
 
 const BORDER = "rgba(248, 241, 231, 0.14)";
@@ -58,6 +95,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      aria-current={active ? "true" : undefined}
       className={cn(
         "group relative flex items-center whitespace-nowrap font-sans text-[13px] font-semibold uppercase tracking-[0.1em] transition-colors",
         active
@@ -68,8 +106,8 @@ function NavLink({
       {label}
       <span
         className={cn(
-          "absolute -bottom-2 left-0 h-[2px] bg-primary transition-all duration-200",
-          active ? "w-full" : "w-0 group-hover:w-full",
+          "absolute -bottom-2 left-0 h-[2px] w-full origin-left bg-accent-display transition-transform duration-300 ease-out",
+          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
         )}
       />
     </Link>
@@ -81,10 +119,33 @@ export function NotchNavbar({
   ...props
 }: React.HTMLAttributes<HTMLElement> & { logo?: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const activeLabel = activeNavLabel(usePathname());
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const sectionLabel = useSectionLabel(isHome);
+  const activeLabel = isHome ? sectionLabel : activeNavLabel(pathname);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <>
+      <a
+        href="#content"
+        className="fixed left-4 top-3 z-[60] -translate-y-20 rounded-full bg-foreground px-5 py-2.5 font-sans text-[13px] font-semibold text-background transition-transform focus-visible:translate-y-0"
+      >
+        Skip to content
+      </a>
+
       <header
         className={cn("fixed inset-x-0 top-0 z-50 flex h-20 px-0", className)}
         {...props}
@@ -145,9 +206,9 @@ export function NotchNavbar({
               </svg>
             </div>
 
-            <div className="relative flex h-full w-full items-end justify-between px-5 pb-5 md:px-10">
+            <div className="relative flex h-full w-full items-center justify-between px-3 pt-3 lg:px-10">
               {/* Desktop left nav */}
-              <nav className="mb-0.5 hidden shrink-0 gap-6 md:flex lg:gap-9">
+              <nav aria-label="Primary" className="hidden shrink-0 items-center gap-7 lg:flex xl:gap-9">
                 {NAV_ITEMS.left.map((item) => (
                   <NavLink
                     key={item.label}
@@ -159,9 +220,13 @@ export function NotchNavbar({
 
               {/* Mobile menu button */}
               <button
-                className="mb-0.5 p-1 text-foreground-muted transition-colors hover:text-foreground md:hidden"
+                ref={menuButtonRef}
+                type="button"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-foreground-muted transition-colors hover:text-foreground ring-brand lg:hidden"
                 onClick={() => setIsMobileMenuOpen((v) => !v)}
-                aria-label="Toggle menu"
+                aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
               >
                 {isMobileMenuOpen ? (
                   <X className="h-5 w-5" />
@@ -171,7 +236,7 @@ export function NotchNavbar({
               </button>
 
               {/* Logo */}
-              <div className="mx-2 mt-1 flex shrink-0 justify-center md:mx-5">
+              <div className="mx-2 flex shrink-0 justify-center lg:mx-5">
                 {props.logo || (
                   <Link
                     href="/#home"
@@ -190,7 +255,7 @@ export function NotchNavbar({
               </div>
 
               {/* Desktop right nav */}
-              <nav className="hidden shrink-0 items-center gap-6 md:flex lg:gap-9">
+              <nav aria-label="Secondary" className="hidden shrink-0 items-center gap-7 lg:flex xl:gap-9">
                 {NAV_ITEMS.right.map((item) => (
                   <NavLink
                     key={item.label}
@@ -201,7 +266,7 @@ export function NotchNavbar({
               </nav>
 
               {/* Mobile spacer to balance the menu button */}
-              <div className="mb-0.5 h-5 w-5 md:hidden" />
+              <div aria-hidden className="h-11 w-11 lg:hidden" />
             </div>
           </div>
 
@@ -247,19 +312,20 @@ export function NotchNavbar({
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-20 z-40 border-b border-border-light bg-background p-4 shadow-lg md:hidden"
+            className="fixed inset-x-0 top-20 z-40 border-b border-border-light bg-background p-4 shadow-lg lg:hidden"
           >
-            <nav className="flex flex-col gap-1">
+            <nav aria-label="Menu" className="flex flex-col gap-1">
               {[...NAV_ITEMS.left, ...NAV_ITEMS.right].map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   className={cn(
-                    "rounded-lg p-3 font-sans text-sm font-medium uppercase tracking-[0.08em]",
+                    "rounded-lg px-3 py-3.5 font-sans text-sm font-medium uppercase tracking-[0.08em]",
                     "transition-colors hover:bg-surface-elevated hover:text-foreground",
                     item.label === activeLabel
                       ? "bg-accent-soft text-foreground"
@@ -274,6 +340,10 @@ export function NotchNavbar({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Skip-link target: the navbar opens every page, so what follows it is
+          the content. */}
+      <span id="content" tabIndex={-1} className="outline-none" />
     </>
   );
 }

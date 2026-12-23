@@ -10,11 +10,15 @@
  * the section opens `/projects`, which lists everything published.
  */
 
+import { HOME_PROJECT_LIMIT } from "@/features/projects/constants";
 import { getShowcaseProjects } from "@/features/projects/data";
 import { ProjectsSectionContent } from "@/features/projects/projects-content";
 
 export async function ProjectsSection() {
-  const projects = await getShowcaseProjects({ featuredOnly: true });
+  const projects = await getShowcaseProjects({
+    featuredOnly: true,
+    limit: HOME_PROJECT_LIMIT,
+  });
 
   return <ProjectsSectionContent projects={projects} showAllHref="/projects" />;
 }

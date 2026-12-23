@@ -12,8 +12,7 @@
  */
 
 /** Burgundy lightened toward cream — for type and icons that must read. */
-export const ACCENT_TINT =
-  "color-mix(in srgb, var(--primary) 60%, var(--foreground))";
+export const ACCENT_TINT = "var(--accent-text)";
 
 /** A shade darker than `ACCENT_TINT` — active borders, rules, dots. */
 export const ACCENT_BORDER =

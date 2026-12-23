@@ -66,7 +66,7 @@ export function ErrorBanner({ error }: { error: string | null }) {
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.22, ease: EASE }}
           role="alert"
-          className="overflow-hidden text-sm text-primary"
+          className="overflow-hidden text-sm text-accent-text"
         >
           {error}
         </motion.p>

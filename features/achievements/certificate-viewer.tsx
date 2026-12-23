@@ -274,7 +274,7 @@ export function CertificateViewer({
                     <p className="mt-2.5 font-sans text-[14px] text-[rgba(248,241,231,0.65)]">
                       {achievement.issuer}
                       {achievement.issuer && issued && (
-                        <span aria-hidden className="px-2 text-primary">
+                        <span aria-hidden className="px-2 text-accent-text">
                           ·
                         </span>
                       )}

@@ -75,7 +75,7 @@ function ItemShell({
         strokeWidth={1.5}
         style={{ color: ACCENT_TINT }}
       />
-      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[rgba(248,241,231,0.88)]">
+      <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[rgba(248,241,231,0.88)]">
         {label}
       </span>
       {children}

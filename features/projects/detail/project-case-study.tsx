@@ -114,7 +114,41 @@ function ClosingCta({ project }: { project: CaseStudyProject }) {
   );
 }
 
-export function ProjectCaseStudy({ project }: { project: CaseStudyProject }) {
+/** The way onward (Design_System.md §20) — the next case study, by name. */
+function NextProject({ title, href }: { title: string; href: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group/next ring-brand mt-[clamp(24px,2.6vw,36px)] flex items-end justify-between gap-6 rounded-sm border-t",
+        "pb-2 pt-[clamp(24px,2.6vw,36px)]",
+      )}
+      style={{ borderColor: BORDER_SUBTLE }}
+    >
+      <span className="min-w-0">
+        <span className="block font-sans text-[13.5px] font-medium text-foreground-subtle">
+          Next project
+        </span>
+        <span className="mt-3 block font-display text-[clamp(1.9rem,4.4vw,3.9rem)] text-foreground transition-colors duration-300 group-hover/next:text-accent-text">
+          {title}
+        </span>
+      </span>
+      <ArrowUpRight
+        aria-hidden
+        className="mb-1 h-7 w-7 shrink-0 text-foreground-muted transition-transform duration-300 group-hover/next:-translate-y-1 group-hover/next:translate-x-1 sm:h-9 sm:w-9"
+        strokeWidth={1.5}
+      />
+    </Link>
+  );
+}
+
+export function ProjectCaseStudy({
+  project,
+  next,
+}: {
+  project: CaseStudyProject;
+  next?: { title: string; href: string } | null;
+}) {
   const columns = [
     project.about.length > 0 && (
       <ProjectAbout key="about" paragraphs={project.about} />
@@ -201,6 +235,7 @@ export function ProjectCaseStudy({ project }: { project: CaseStudyProject }) {
           />
 
           <ClosingCta project={project} />
+          {next && <NextProject {...next} />}
         </Rise>
       </div>
     </main>

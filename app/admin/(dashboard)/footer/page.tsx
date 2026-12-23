@@ -22,7 +22,7 @@ export default async function AdminFooterPage() {
         <p className="label-overline">Site</p>
         <h1 className="mt-2 font-display text-3xl text-foreground">Footer</h1>
         <div className="mt-6 rounded-[18px] border border-border bg-surface p-6">
-          <p className="text-sm text-primary">
+          <p className="text-sm text-accent-text">
             Couldn&apos;t load social links: {error.message}
           </p>
           <p className="mt-2 text-sm text-foreground-subtle">

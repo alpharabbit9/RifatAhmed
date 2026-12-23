@@ -31,6 +31,9 @@ import {
 import { cn } from "@/lib/utils";
 import { EASE_EDITORIAL } from "@/components/motion/scroll-reveal";
 
+/** Longest wait, in seconds, before the last character starts to move. */
+const MAX_CASCADE = 0.3;
+
 export interface RollingTextProps {
   /** Plain text. Split on spaces so words never break across lines. */
   text: string;
@@ -67,6 +70,9 @@ export function RollingText({
   const ref = React.useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount });
   const controls = useAnimationControls();
+  // The cascade is capped as a whole, not per letter: at a flat 0.03s a long
+  // heading was still half-hidden when the reader had finished looking for it.
+  const step = Math.min(stagger, MAX_CASCADE / Math.max(text.length, 1));
   const rolling = React.useRef(false);
 
   // Reduced motion keeps the identical DOM — the characters simply start (and
@@ -79,18 +85,18 @@ export function RollingText({
         y: "0%",
         transition: reduce
           ? { duration: 0 }
-          : { duration, delay: i * stagger, ease: EASE_EDITORIAL },
+          : { duration, delay: i * step, ease: EASE_EDITORIAL },
       }),
       roll: (i: number) => ({
         y: "-50%",
         transition: {
           duration: duration * 0.75,
-          delay: i * stagger,
+          delay: i * step,
           ease: EASE_EDITORIAL,
         },
       }),
     }),
-    [duration, stagger, reduce],
+    [duration, step, reduce],
   );
 
   React.useEffect(() => {
@@ -198,7 +204,7 @@ export function RollingLines({
             lineHeight={lineHeight}
             className={cn(
               lineClassName,
-              accentLast && index === lines.length - 1 && "text-primary",
+              accentLast && index === lines.length - 1 && "text-accent-display",
             )}
           />
         </span>

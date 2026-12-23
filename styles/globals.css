@@ -30,15 +30,22 @@
   --accent: #5b0f18;
   --accent-soft: rgba(91, 15, 24, 0.18);
 
+  /* Burgundy that has to be *read*. #5b0f18 is 1.4:1 on Deep Black: right for
+     fills and glows, invisible as type. These are the same hue, lightened.
+       accent-display  3:1+    headlines and other large type only
+       accent-text     4.5:1+  small type, icons, errors, focus rings */
+  --accent-display: #b62e43;
+  --accent-text: #d0576a;
+
   /* Borders + overlay */
   --border: #302d2b;
   --border-light: rgba(248, 241, 231, 0.12);
   --overlay: rgba(11, 11, 11, 0.82);
 
-  /* Radius (font vars are overridden by next/font on <html>) */
-  --font-display: "Brunson", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-editorial: "Cormorant Garamond", serif;
+  /* No `--font-*` here. next/font sets them with a class on <html>, which has
+     the same specificity as `:root`, so a fallback declared here wins whenever
+     this file loads second. It does in production (not in dev), and headlines
+     then ask for a "Brunson" that next/font never registers by that name. */
 }
 
 @theme inline {
@@ -56,6 +63,8 @@
 
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-display: var(--accent-display);
+  --color-accent-text: var(--accent-text);
 
   --color-border: var(--border);
   --color-border-light: var(--border-light);
@@ -83,6 +92,33 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  /* The parts the browser draws, in the site's own palette. */
+  html {
+    scrollbar-color: #4a4440 var(--background);
+  }
+  ::selection {
+    background-color: var(--primary-hover);
+    color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--accent-text);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Every control gets a visible keyboard focus, not just the ones that
+     remembered `ring-brand`. `:where` keeps it trivially overridable. */
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 4px;
+    border-radius: 2px;
   }
   /* Editorial display headings — heavy condensed, open tracking, uppercase.
      Brunson is already a condensed face, so the negative tracking this used
@@ -190,10 +226,10 @@
       transparent 55%
     );
   }
-  /* Subtle burgundy focus ring */
+  /* Burgundy focus ring */
   .ring-brand:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--accent-text);
   }
   /* Fine film-grain noise — layer at low opacity over dark surfaces */
   .bg-grain {

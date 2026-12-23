@@ -24,6 +24,7 @@ import { SectionScrollFx } from "@/components/motion/gsap/section-scroll-fx";
 import { cn } from "@/lib/utils";
 import type { HeroProfile } from "@/features/hero/data";
 import { isVectorImage, nameLines } from "@/features/hero/constants";
+import { HeroOrbit } from "@/features/hero/hero-orbit";
 import { socialIconFor } from "@/features/hero/icons";
 import {
   ParallaxLayer,
@@ -76,7 +77,7 @@ function RoleLabel({ labels }: { labels: string[] }) {
 
   return (
     <motion.div variants={fadeUp} className="flex items-center gap-3">
-      <span className="h-[2px] w-[38px] bg-primary" />
+      <span className="h-[2px] w-[38px] bg-accent-text" />
       {labels.length === 1 ? (
         <span className={labelClass}>{labels[0]}</span>
       ) : (
@@ -124,10 +125,10 @@ const NAME_DEPTH = {
  *
  * Both depth colours are darker than their face so the extrusion always falls
  * *away* from the light: the face stays the brightest part of the stack. The
- * burgundy face is `--primary` (#5b0f18) exactly — see styles/globals.css —
- * and its depth colour sits *between* the background and that face in
- * luminance (~0.012 vs 0.003 and 0.026): any darker and the extrusion
- * vanishes into #0B0B0B and the word goes flat. */
+ * burgundy face is `--accent-display` (#b62e43) — see styles/globals.css. It
+ * used to be `--primary` itself, which is 1.4:1 on Deep Black, so half of the
+ * name disappeared on anything but a bright screen. The values are literal
+ * because DepthText mixes them in JS. */
 function NameHeading({ name }: { name: string }) {
   const lines = nameLines(name);
   if (lines.length === 0) return null;
@@ -142,8 +143,8 @@ function NameHeading({ name }: { name: string }) {
           <DepthText
             {...NAME_DEPTH}
             text={line}
-            faceColor={index === 0 ? "#f8f1e7" : "#5b0f18"}
-            depthColor={index === 0 ? "#2e070d" : "#3a0a11"}
+            faceColor={index === 0 ? "#f8f1e7" : "#b62e43"}
+            depthColor={index === 0 ? "#2e070d" : "#4a0c14"}
           />
         </span>
       ))}
@@ -286,7 +287,7 @@ function QuoteBlock({ words }: { words: string[] }) {
       variants={fadeUp}
       className="hidden max-w-60 xl:block"
     >
-      <span className="font-editorial text-7xl leading-none text-primary">
+      <span className="font-editorial text-7xl leading-none text-accent-display">
         &ldquo;
       </span>
       {/* The words used to stack as static lines. They now cycle through a
@@ -295,7 +296,7 @@ function QuoteBlock({ words }: { words: string[] }) {
       <p className="-mt-2 font-display text-[2.6rem] text-foreground">
         <InfiniteRollText
           words={words}
-          activeClassName="text-primary"
+          activeClassName="text-accent-display"
           interval={1.9}
         />
       </p>
@@ -342,7 +343,7 @@ function SocialRow({
               target={external ? "_blank" : undefined}
               rel={external ? "noreferrer" : undefined}
               aria-label={platform}
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[rgba(248,241,231,0.25)] text-foreground transition-colors hover:border-primary hover:text-primary"
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[rgba(248,241,231,0.25)] text-foreground transition-colors hover:border-primary hover:text-accent-text"
             >
               <Icon className="h-4 w-4" />
             </a>
@@ -436,6 +437,13 @@ function DesktopPortraitArt({
               )}
             />
           </motion.div>
+          {/* In the portrait's own plane, so its depth mask stays lined up
+              with the picture as the pointer moves both. */}
+          <HeroOrbit
+            portraitUrl={portraitUrl}
+            pointerX={parallax.x}
+            pointerY={parallax.y}
+          />
         </ParallaxLayer>
       </div>
     </div>
@@ -482,6 +490,7 @@ function MobilePortrait({
           "[-webkit-mask-image:radial-gradient(ellipse_82%_94%_at_50%_44%,black_62%,transparent_97%)]",
         )}
       />
+      <HeroOrbit portraitUrl={portraitUrl} />
     </motion.div>
   );
 }

@@ -12,6 +12,7 @@
  */
 
 import { createClient } from "@/lib/supabase/server";
+import { withBuiltInProjects, getBuiltInProject } from "@/features/projects/built-in";
 import { pickShowcaseImage, projectHref } from "@/features/projects/constants";
 import {
   getSampleCaseStudy,
@@ -107,6 +108,7 @@ function normaliseRow(raw: unknown): ProjectRow {
     ...row,
     features: normaliseFeatures(row.features),
     images: sortImages(row.images ?? []),
+    video_url: textOf(row.video_url).trim() || null,
     technologies: row.technologies ?? [],
     about: normaliseParagraphs(row.about),
     highlights: normaliseHighlights(row.highlights),
@@ -127,6 +129,7 @@ export function toShowcaseProject(row: ProjectRow): ShowcaseProject {
     description: row.description ?? "",
     screenshot: showcase?.url ?? null,
     screenshotAlt: showcase?.alt ?? undefined,
+    previewVideo: row.video_url ?? undefined,
     // The icon stays a string here: this runs in a Server Component, and the
     // card resolves the key to a component on the client.
     features: normaliseFeatures(row.features),
@@ -160,7 +163,18 @@ export function toCaseStudyProject(row: ProjectRow): CaseStudyProject {
     role: row.role ?? "",
     liveDemo: row.live_demo_url?.trim() ? row.live_demo_url : undefined,
     sourceCode: row.source_code_url?.trim() ? row.source_code_url : undefined,
-    gallery: ordered.map((image) => ({ url: image.url, alt: image.alt })),
+    gallery: [
+      ...(row.video_url
+        ? [
+            {
+              url: showcase?.url ?? "",
+              alt: `${row.title} demo video`,
+              video: row.video_url,
+            },
+          ]
+        : []),
+      ...ordered.map((image) => ({ url: image.url, alt: image.alt })),
+    ],
     about: row.about,
     // Icons stay string keys across the RSC boundary — see ./icons.ts.
     features: row.features,
@@ -196,10 +210,6 @@ export async function getShowcaseProjects(options?: {
   if (options?.featuredOnly) {
     query = query.eq("featured", true);
   }
-  if (options?.limit) {
-    query = query.limit(options.limit);
-  }
-
   const { data, error } = await query;
 
   if (error) {
@@ -209,7 +219,10 @@ export async function getShowcaseProjects(options?: {
     return SAMPLE_PROJECTS;
   }
 
-  return (data ?? []).map((row) => toShowcaseProject(normaliseRow(row)));
+  // Limited here rather than in the query, so the built-in rows count too.
+  return withBuiltInProjects(data ?? [], normaliseRow)
+    .slice(0, options?.limit)
+    .map(toShowcaseProject);
 }
 
 /**
@@ -239,8 +252,19 @@ export async function getCaseStudyProject(
     return getSampleCaseStudy(slug);
   }
 
-  // The table exists and has no such slug: a 404, not a fallback.
-  return data ? toCaseStudyProject(normaliseRow(data)) : null;
+  if (data) return toCaseStudyProject(normaliseRow(data));
+
+  // No such row. The two built-in projects still have a page until
+  // 0013_project_video.sql has put them in the table; anything else is a 404.
+  const builtIn = getBuiltInProject(slug);
+  if (!builtIn) return null;
+
+  const { error: columnError } = await supabase
+    .from("projects")
+    .select("video_url")
+    .limit(1);
+
+  return columnError ? toCaseStudyProject(builtIn) : null;
 }
 
 /** Every project, drafts included — admin only (RLS enforces the session). */

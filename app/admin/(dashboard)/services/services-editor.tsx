@@ -352,7 +352,7 @@ function ServiceRow({
                 onClick={() => setConfirmingDelete(true)}
                 className={cn(
                   iconButtonClass,
-                  "hover:border-primary/50 hover:text-primary",
+                  "hover:border-primary/50 hover:text-accent-text",
                 )}
               >
                 <Trash2 className="h-3.5 w-3.5" />

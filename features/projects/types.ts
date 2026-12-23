@@ -52,6 +52,8 @@ export interface ShowcaseProject {
   screenshot: string | null;
   /** Overrides the default `alt` (the project title). */
   screenshotAlt?: string;
+  /** Short silent clip that plays over the screenshot, video-thumbnail style. */
+  previewVideo?: string;
   /** 2–6 render comfortably; the grid adapts to any count. */
   features: ShowcaseFeature[];
   /** Free-text labels — brand marks are resolved from the shared registry. */
@@ -89,6 +91,8 @@ export interface ProjectHighlight {
 export interface CaseStudyImage {
   url: string;
   alt: string | null;
+  /** Set on a video entry; `url` is then its poster image. */
+  video?: string;
 }
 
 /**
@@ -175,6 +179,8 @@ export interface ProjectRow {
   featured: boolean;
   display_order: number;
   showcase_image_id: string | null;
+  /** Added by `0013_project_video.sql`; null on a database without it. */
+  video_url: string | null;
   images: ProjectImageRow[];
 
   /* Case-study copy — added by `0005_project_case_study.sql`. Reads normalise
@@ -215,6 +221,7 @@ export interface ProjectInput {
   role: string;
   live_demo_url: string;
   source_code_url: string;
+  video_url: string | null;
   status: ProjectStatus;
   featured: boolean;
   /** ABOUT THE PROJECT, one paragraph per entry (blank entries are dropped). */

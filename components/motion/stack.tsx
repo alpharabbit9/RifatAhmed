@@ -33,12 +33,17 @@
  *     lands on a card nobody can see.
  *   · No Unsplash fallback deck — an empty `cards` array renders nothing.
  *
+ *   · **`swipe`** is the touch version of the gesture: horizontal only, so a
+ *     vertical swipe still scrolls the page, with the card under the finger
+ *     1:1 and thrown clear before it returns to the bottom of the pile.
+ *
  * Honours `prefers-reduced-motion`: the 3D tilt flattens and autoplay is
  * suppressed (the reader still drags or taps through at their own pace).
  */
 
 import * as React from "react";
 import {
+  animate,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -114,6 +119,75 @@ function StackCardRotate({
   );
 }
 
+/** A flick this fast (px/s) counts even when it was short. */
+const FLICK_VELOCITY = 450;
+
+function StackCardSwipe({
+  children,
+  onSendToBack,
+  sensitivity,
+  reduce,
+}: {
+  children: React.ReactNode;
+  onSendToBack: () => void;
+  sensitivity: number;
+  reduce: boolean;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const dragged = React.useRef(false);
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-300, 300], reduce ? [0, 0] : [-12, 12]);
+
+  async function handleDragEnd(
+    _: MouseEvent | TouchEvent | PointerEvent,
+    { offset, velocity }: PanInfo,
+  ) {
+    const flicked =
+      Math.abs(velocity.x) > FLICK_VELOCITY &&
+      Math.sign(velocity.x) === Math.sign(offset.x);
+
+    if (Math.abs(offset.x) > sensitivity || flicked) {
+      if (!reduce) {
+        const width = ref.current?.offsetWidth ?? 320;
+        await animate(x, Math.sign(offset.x) * width * 1.1, {
+          duration: 0.2,
+          ease: "easeOut",
+        });
+      }
+      onSendToBack();
+    }
+    animate(x, 0, reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 });
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      className="stack-rotate"
+      style={{ x, rotate }}
+      // One axis, which also leaves `touch-action: pan-y` for the page scroll.
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={1}
+      dragMomentum={false}
+      onPointerDownCapture={() => {
+        dragged.current = false;
+      }}
+      onDragStart={() => {
+        dragged.current = true;
+      }}
+      onDragEnd={handleDragEnd}
+      // A swipe that began on a link must not also follow it.
+      onClickCapture={(event) => {
+        if (!dragged.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Stack                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -137,6 +211,8 @@ export interface StackProps {
   autoplay?: boolean;
   autoplayDelay?: number;
   pauseOnHover?: boolean;
+  /** Touch gesture: swipe the top card left or right (see the header note). */
+  swipe?: boolean;
   /** Swap drag for tap below `mobileBreakpoint`. */
   mobileClickOnly?: boolean;
   mobileBreakpoint?: number;
@@ -171,6 +247,7 @@ export function Stack({
   autoplay = false,
   autoplayDelay = 3000,
   pauseOnHover = false,
+  swipe = false,
   mobileClickOnly = false,
   mobileBreakpoint = 768,
   rotationStep = 4,
@@ -271,15 +348,7 @@ export function Stack({
           const depth = order.length - position - 1;
           const scatter = (wobble[card] ?? 0) * rotationStep * 1.25;
 
-          return (
-            <StackCardRotate
-              key={card}
-              onSendToBack={() => sendToBack(card)}
-              sensitivity={sensitivity}
-              tilt={reduce ? 0 : tilt}
-              dragElastic={dragElastic}
-              draggable={draggable}
-            >
+          const content = (
               <motion.div
                 className={cn(
                   "stack-card",
@@ -304,6 +373,27 @@ export function Stack({
               >
                 {cards[card]}
               </motion.div>
+          );
+
+          return swipe ? (
+            <StackCardSwipe
+              key={card}
+              onSendToBack={() => sendToBack(card)}
+              sensitivity={sensitivity}
+              reduce={reduce}
+            >
+              {content}
+            </StackCardSwipe>
+          ) : (
+            <StackCardRotate
+              key={card}
+              onSendToBack={() => sendToBack(card)}
+              sensitivity={sensitivity}
+              tilt={reduce ? 0 : tilt}
+              dragElastic={dragElastic}
+              draggable={draggable}
+            >
+              {content}
             </StackCardRotate>
           );
         })}
@@ -330,10 +420,13 @@ export function Stack({
                 // `bg-current` throughout, so the dots inherit whatever the
                 // surrounding text colour is rather than pinning a palette.
                 className={cn(
+                  // The pseudo-element is the hit area: a 10px dot is easy to
+                  // see and hard to land on.
+                  "relative before:absolute before:-inset-x-[5px] before:-inset-y-4 before:content-['']",
                   "h-2.5 rounded-full bg-current transition-all duration-300 ease-out",
                   "ring-offset-2 ring-offset-background focus-visible:outline-none",
                   "focus-visible:ring-2 focus-visible:ring-current",
-                  isTop ? "w-9 opacity-100" : "w-2.5 opacity-35 hover:opacity-70",
+                  isTop ? "w-9 opacity-100" : "w-2.5 opacity-50 hover:opacity-70",
                 )}
               />
             );

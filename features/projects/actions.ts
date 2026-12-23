@@ -52,6 +52,7 @@ async function requireAdmin() {
 
 function refreshProjects(slug?: string) {
   revalidatePath("/");
+  revalidatePath("/projects");
   revalidatePath("/admin/projects");
   if (slug) {
     revalidatePath(`/projects/${slug}`);
@@ -61,6 +62,27 @@ function refreshProjects(slug?: string) {
 function text(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/\r\n/g, "\n").trim().slice(0, max) : "";
 }
+
+/** An uploaded clip, or one shipped with the site under `public/`. */
+function videoUrl(value: unknown): string | null {
+  const raw = text(value, 2048);
+  return /^\/(?!\/)[\w./-]+$/.test(raw) ? raw : safeUrl(raw);
+}
+
+/** The key inside the media bucket behind a public URL, if it is ours. */
+function mediaPath(url: unknown): string | null {
+  const marker = `/object/public/${MEDIA_BUCKET}/`;
+  if (typeof url !== "string" || !url.includes(marker)) return null;
+  return decodeURIComponent(url.slice(url.indexOf(marker) + marker.length));
+}
+
+/** PostgREST's "no such column": the video migration has not been run. */
+function lacksVideoColumn(error: { code?: string; message: string }): boolean {
+  return error.code === "PGRST204" && error.message.includes("video_url");
+}
+
+const VIDEO_MIGRATION_ERROR =
+  "Run supabase/migrations/0013_project_video.sql in the Supabase SQL editor before adding a video.";
 
 /** Only http(s) links reach the public card — no `javascript:` smuggling. */
 function safeUrl(value: unknown): string | null {
@@ -178,6 +200,7 @@ type CleanProject = {
   role: string;
   live_demo_url: string | null;
   source_code_url: string | null;
+  video_url?: string | null;
   status: ProjectStatus;
   featured: boolean;
   about: string[];
@@ -212,6 +235,7 @@ function clean(input: ProjectInput): { ok: true; values: CleanProject } | { ok: 
       role: text(input.role, 80),
       live_demo_url: safeUrl(input.live_demo_url),
       source_code_url: safeUrl(input.source_code_url),
+      video_url: videoUrl(input.video_url),
       status: input.status === "published" ? "published" : "draft",
       featured: Boolean(input.featured),
       about: cleanParagraphs(input.about),
@@ -396,14 +420,18 @@ export async function createProject(input: ProjectInput): Promise<ProjectActionR
     display_order: await nextOrder(supabase),
   };
 
-  const { data, error } = await supabase
-    .from("projects")
-    .insert(values)
-    .select("id, slug")
-    .single();
+  const insert = (row: typeof values) =>
+    supabase.from("projects").insert(row).select("id, slug").single();
 
-  if (error) {
-    return { ok: false, error: error.message };
+  let { data, error } = await insert(values);
+
+  if (error && lacksVideoColumn(error)) {
+    if (values.video_url) return { ok: false, error: VIDEO_MIGRATION_ERROR };
+    ({ data, error } = await insert({ ...values, video_url: undefined }));
+  }
+
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "The project was not saved." };
   }
 
   const images = cleanImages(input.images);
@@ -442,10 +470,31 @@ export async function updateProject(
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabase.from("projects").update(values).eq("id", id);
+  // `*`, because naming the column fails on a database that lacks it.
+  const { data: before } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  const update = (row: typeof values) =>
+    supabase.from("projects").update(row).eq("id", id);
+
+  let { error } = await update(values);
+
+  if (error && lacksVideoColumn(error)) {
+    if (values.video_url) return { ok: false, error: VIDEO_MIGRATION_ERROR };
+    ({ error } = await update({ ...values, video_url: undefined }));
+  }
 
   if (error) {
     return { ok: false, error: error.message };
+  }
+
+  // A replaced or removed clip would otherwise stay in the bucket forever.
+  const oldVideo = mediaPath(before?.video_url);
+  if (oldVideo && before?.video_url !== values.video_url) {
+    await supabase.storage.from(MEDIA_BUCKET).remove([oldVideo]);
   }
 
   const synced = await syncImages(
@@ -469,6 +518,11 @@ export async function deleteProject(id: string): Promise<ProjectActionResult> {
     .from("project_images")
     .select("storage_path")
     .eq("project_id", id);
+  const { data: project } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
 
   const { error } = await supabase.from("projects").delete().eq("id", id);
 
@@ -476,8 +530,10 @@ export async function deleteProject(id: string): Promise<ProjectActionResult> {
     return { ok: false, error: error.message };
   }
 
-  const paths = (images ?? [])
-    .map((row) => row.storage_path as string | null)
+  const paths = [
+    ...(images ?? []).map((row) => row.storage_path as string | null),
+    mediaPath(project?.video_url),
+  ]
     .filter((path): path is string => Boolean(path));
 
   if (paths.length > 0) {

@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
             />
           </div>
 
-          {error && <p className="text-sm text-primary">{error}</p>}
+          {error && <p className="text-sm text-accent-text">{error}</p>}
 
           <Button type="submit" disabled={loading} className="mt-2 w-full">
             {loading ? "Signing in…" : "Sign In"}

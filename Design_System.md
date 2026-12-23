@@ -53,6 +53,16 @@ The portfolio should feel like a **designer/developer personal brand**, not a ge
 --color-black: #0B0B0B;
 ```
 
+### Readable Burgundy
+
+`#5B0F18` is 1.4:1 on Deep Black, so it is for fills, glows and borders only.
+Anything that has to be read uses one of these:
+
+```css
+--accent-display: #B62E43; /* 3:1+  — headlines and other large type */
+--accent-text: #D0576A;    /* 4.5:1+ — small type, icons, errors, focus rings */
+```
+
 ### Supporting Colors
 
 ```css

@@ -105,7 +105,7 @@ function ProjectRowCard({
           <h3 className="font-display text-lg text-foreground">{project.title}</h3>
           <StatusPill status={project.status} />
           {project.featured && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-text">
               <Star className="h-3 w-3 fill-current" />
               Featured
             </span>
@@ -253,8 +253,8 @@ export function ProjectsClient({ projects }: { projects: ProjectRow[] }) {
           <p className="label-overline">Site</p>
           <h1 className="mt-2 font-display text-3xl text-foreground">Projects</h1>
           <p className="mt-2 max-w-lg text-sm text-foreground-subtle">
-            Each project renders as a full showcase card on the home page.
-            Featured, published projects appear there in this order.
+            The first six featured, published projects appear on the home page
+            in this order. Every published project appears on /projects.
           </p>
         </div>
 

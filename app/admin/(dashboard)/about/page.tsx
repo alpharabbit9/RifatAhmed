@@ -17,7 +17,7 @@ function MigrationNotice({ message }: { message: string }) {
         About &amp; Tech Stack
       </h1>
       <div className="mt-6 rounded-[18px] border border-border bg-surface p-6">
-        <p className="text-sm text-primary">Couldn&apos;t load this section: {message}</p>
+        <p className="text-sm text-accent-text">Couldn&apos;t load this section: {message}</p>
         <p className="mt-2 text-sm text-foreground-subtle">
           If this is the first run, apply{" "}
           <code className="text-foreground-muted">

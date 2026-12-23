@@ -36,7 +36,7 @@ export interface GsapWordsProps {
   dim?: number;
 }
 
-export function GsapWords({ text, className, dim = 0.24 }: GsapWordsProps) {
+export function GsapWords({ text, className, dim = 0.55 }: GsapWordsProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -63,7 +63,7 @@ export function GsapWords({ text, className, dim = 0.24 }: GsapWordsProps) {
             scrollTrigger: {
               trigger: host,
               start: "top 88%",
-              end: "bottom 58%",
+              end: "bottom 72%",
               scrub: 0.45,
             },
           },

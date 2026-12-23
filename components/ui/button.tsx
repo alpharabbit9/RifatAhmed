@@ -26,7 +26,7 @@ const variants: Record<ButtonVariant, string> = {
   ghost: "bg-transparent text-foreground-muted hover:text-foreground rounded-md",
   // Circular icon button — a directional wipe reads as noise on a 48px
   // circle, so this one keeps the plain colour swap.
-  icon: "bg-surface-elevated text-foreground hover:bg-accent-soft hover:text-primary rounded-full aspect-square p-0",
+  icon: "bg-surface-elevated text-foreground hover:bg-accent-soft hover:text-accent-text rounded-full aspect-square p-0",
 };
 
 const sizes: Record<ButtonSize, string> = {

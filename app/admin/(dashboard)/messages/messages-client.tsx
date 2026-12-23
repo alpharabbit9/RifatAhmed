@@ -216,7 +216,7 @@ function MessageRow({
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(true)}
-                    className="inline-flex h-9 items-center gap-2 rounded-full border border-border-light px-4 text-[13px] font-medium text-foreground-subtle transition-colors hover:border-primary/50 hover:text-primary"
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-border-light px-4 text-[13px] font-medium text-foreground-subtle transition-colors hover:border-primary/50 hover:text-accent-text"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
@@ -315,7 +315,7 @@ export function MessagesClient({ messages }: { messages: ContactMessage[] }) {
       </div>
 
       {error && (
-        <p className="mt-4 text-sm text-primary" role="alert">
+        <p className="mt-4 text-sm text-accent-text" role="alert">
           {error}
         </p>
       )}

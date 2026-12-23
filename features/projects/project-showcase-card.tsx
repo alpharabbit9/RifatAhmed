@@ -67,7 +67,7 @@ import type { ShowcaseProject } from "@/features/projects/types";
  * (subtitle, feature icons, dot grid) use this mix of the two brand colours
  * while fills and surfaces stay true burgundy.
  */
-const ACCENT_TINT = "color-mix(in srgb, var(--primary) 60%, var(--foreground))";
+const ACCENT_TINT = "var(--accent-text)";
 
 /**
  * The tech panel's surface. It used to be Soft Cream, which turned the card's
@@ -95,11 +95,11 @@ function CategoryBadge({ category }: { category: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-11 items-center gap-2.5 rounded-[10px] bg-primary px-5 sm:h-12",
+        "inline-flex h-9 items-center gap-2.5 self-start rounded-[10px] bg-primary px-4",
         "font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-primary-foreground",
         // Desktop: everything in the card is a fraction of the viewport.
-        "lg:h-[clamp(36px,5.2vh,48px)] lg:gap-2 lg:px-[clamp(13px,2.1vh,20px)]",
-        "lg:text-[clamp(9.5px,1.4vh,12px)]",
+        "lg:h-[clamp(30px,4.2vh,40px)] lg:gap-2 lg:px-[clamp(12px,1.8vh,18px)]",
+        "lg:text-[clamp(11px,1.4vh,12px)]",
       )}
     >
       <span className="h-2 w-2 shrink-0 rounded-full bg-primary-foreground" />
@@ -134,7 +134,7 @@ function FeatureGrid({ features }: { features: ShowcaseProject["features"] }) {
       // The 104px floor is what three columns need inside the left band at the
       // narrowest desktop the 80vw card reaches; wider columns are shared out.
       className={cn(
-        "grid grid-cols-2 gap-x-5 gap-y-6",
+        "grid grid-cols-1 gap-x-5 gap-y-4 sm:gap-y-6",
         "sm:grid-cols-[repeat(auto-fit,minmax(104px,1fr))]",
         "lg:gap-x-[clamp(10px,1.4vw,20px)] lg:gap-y-[clamp(14px,2.2vh,24px)]",
       )}
@@ -147,10 +147,17 @@ function FeatureGrid({ features }: { features: ShowcaseProject["features"] }) {
         return (
           // `min-w-0` so a long word wraps inside its column instead of
           // widening the track and shunting the next feature out of line.
-          <motion.li key={title} variants={featureItemVariants} className="min-w-0">
+          <motion.li
+            key={title}
+            variants={featureItemVariants}
+            // On a phone a feature is one line — icon and name. The blurbs
+            // are a tap away on the case study, and dropping them is what
+            // keeps four projects from costing eight screens.
+            className="flex min-w-0 items-center gap-3.5 sm:block"
+          >
             <span
               className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-[12px]",
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] sm:h-12 sm:w-12",
                 "border border-[rgba(248,241,231,0.18)] bg-transparent",
                 "transition-transform duration-500 ease-out group-hover:scale-[1.06]",
                 "lg:h-[clamp(34px,5.2vh,48px)] lg:w-[clamp(34px,5.2vh,48px)]",
@@ -165,7 +172,7 @@ function FeatureGrid({ features }: { features: ShowcaseProject["features"] }) {
             </span>
             <h4
               className={cn(
-                "mt-3.5 font-sans text-[15.5px] font-semibold leading-[1.25] text-foreground",
+                "font-sans text-[15.5px] sm:mt-3.5 font-semibold leading-[1.25] text-foreground",
                 "lg:mt-[clamp(7px,1.4vh,14px)] lg:text-[clamp(12px,1.8vh,15.5px)]",
               )}
             >
@@ -175,9 +182,9 @@ function FeatureGrid({ features }: { features: ShowcaseProject["features"] }) {
                 feature has to wrap rather than grow the row into the footer. */}
             <p
               className={cn(
-                "mt-1.5 line-clamp-2 font-sans text-[13.5px] leading-[1.45]",
+                "mt-1.5 hidden font-sans sm:line-clamp-2 text-[13.5px] leading-[1.45]",
                 "text-[rgba(248,241,231,0.62)]",
-                "lg:mt-[clamp(3px,0.7vh,6px)] lg:text-[clamp(10.5px,1.6vh,13.5px)]",
+                "lg:mt-[clamp(3px,0.7vh,6px)] lg:text-[clamp(12px,1.6vh,13.5px)]",
               )}
             >
               {description}
@@ -509,7 +516,7 @@ function TechPanel({
       )}
       style={{ backgroundColor: PANEL_SURFACE }}
     >
-      <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[rgba(248,241,231,0.55)] lg:text-[clamp(8px,1.2vh,10px)]">
+      <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[rgba(248,241,231,0.7)]">
         Tech Stack
       </p>
       <TechnologyIcons technologies={technologies} />
@@ -559,8 +566,10 @@ export function ProjectShowcaseCard({
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.7, ease: EASE_EDITORIAL, delay }}
       className={cn(
-        "group relative overflow-hidden rounded-[24px] bg-background",
-        "shadow-[0_36px_90px_-50px_rgba(0,0,0,0.9)]",
+        "group relative overflow-hidden rounded-[24px] bg-surface",
+        // The inset line is a lit top edge: it separates each card in the pile
+        // from the one behind it.
+        "shadow-[0_36px_90px_-50px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(248,241,231,0.12)]",
         // The border brightens on hover — CSS, so it stays off the motion
         // thread and costs no re-render.
         "border border-[rgba(248,241,231,0.25)] transition-colors duration-500",
@@ -586,7 +595,7 @@ export function ProjectShowcaseCard({
             has to stay wide enough for three feature tiles in one row. */}
         <div
           className={cn(
-            "grid min-h-0 items-center gap-10 lg:flex-1 lg:items-stretch",
+            "grid min-h-0 items-center gap-8 lg:flex-1 lg:items-stretch",
             "lg:grid-cols-[1fr_1.05fr] lg:gap-[clamp(20px,2.8vw,48px)]",
           )}
         >
@@ -603,7 +612,7 @@ export function ProjectShowcaseCard({
               id={titleId}
               className={cn(
                 "mt-6 font-display uppercase leading-[0.9] tracking-[0.008em] text-foreground",
-                "text-[clamp(3rem,14vw,5rem)]",
+                "text-[clamp(2.4rem,11vw,5rem)]",
                 // Height drives the size, but a tall narrow window would set
                 // the title wider than its own column — hence the `vw` cap.
                 "lg:mt-[clamp(12px,2.6vh,28px)] lg:text-[clamp(2rem,min(6vh,5.2vw),5rem)]",
@@ -632,7 +641,7 @@ export function ProjectShowcaseCard({
               <p
                 className={cn(
                   "mt-5 max-w-[520px] font-sans text-[clamp(0.98rem,1.05vw,1.1rem)] leading-[1.6]",
-                  "text-[rgba(248,241,231,0.72)] lg:line-clamp-3",
+                  "line-clamp-4 text-[rgba(248,241,231,0.72)] lg:line-clamp-3",
                   "lg:mt-[clamp(10px,2.1vh,20px)] lg:max-w-[46ch]",
                   "lg:text-[clamp(0.78rem,1.7vh,1.02rem)] lg:leading-[1.55]",
                 )}
@@ -669,7 +678,7 @@ export function ProjectShowcaseCard({
               the corner beside them. ──────────────────────────────────── */}
         <div
           className={cn(
-            "mt-10 flex flex-col gap-8 pt-7",
+            "mt-8 flex flex-col gap-8 pt-6",
             "border-t border-[rgba(248,241,231,0.15)]",
             // On desktop the footer is exactly the card's bottom band —
             // flush with the edge (the negative margin eats the container's

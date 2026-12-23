@@ -22,6 +22,8 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionEyebrow } from "@/components/ui/section-eyebrow";
+import { Section3D } from "@/components/motion/three/section-3d";
 import { RollingText } from "@/components/motion/rolling-text";
 import { Reveal, ScrollRule } from "@/components/motion/scroll-reveal";
 import { SectionScrollFx } from "@/components/motion/gsap/section-scroll-fx";
@@ -60,7 +62,7 @@ function ServiceRow({ service, position }: { service: Service; position: number 
           {/* ---------------- Ordinal + title ---------------- */}
           <div data-lane className="lg:col-span-4">
             <div className="flex items-center gap-3">
-              <span className="font-display text-[13px] leading-none text-primary">
+              <span className="font-display text-[13px] leading-none text-accent-text">
                 {ordinal}
               </span>
               <span
@@ -111,7 +113,7 @@ function ServiceRow({ service, position }: { service: Service; position: number 
                 >
                   <span
                     aria-hidden
-                    className="mt-[9px] h-px w-3.5 shrink-0 bg-primary/70"
+                    className="mt-[9px] h-px w-3.5 shrink-0 bg-accent-text/70"
                   />
                   <span className="max-w-[48ch]">{item}</span>
                 </li>
@@ -141,13 +143,11 @@ export interface ServicesContentProps {
   section: ServicesSection;
   services: Service[];
   /** Numbered eyebrow — the timeline is "05", so Services is "06". */
-  index?: string;
 }
 
 export function ServicesSectionContent({
   section,
   services,
-  index = "06",
 }: ServicesContentProps) {
   // Nothing to show — render nothing rather than an empty chapter. An empty
   // table means the admin cleared it on purpose (see data.ts).
@@ -170,20 +170,11 @@ export function ServicesSectionContent({
       </div>
 
       <div className={cn(CONTAINER, "relative z-10")}>
-        <Reveal amount={0.6} distance={16}>
-          <p className="flex items-center gap-4">
-            <span className="font-display text-[13px] leading-none text-primary">
-              {index}
-            </span>
-            <span className="h-px w-10 bg-primary/60" />
-            <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-subtle">
-              {section.eyebrow}
-            </span>
-          </p>
-        </Reveal>
-
-        <div className="mt-8 grid gap-x-6 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
+        <div className="grid gap-x-6 gap-y-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <Reveal amount={0.6} distance={16}>
+              <SectionEyebrow className="mb-8">{section.eyebrow}</SectionEyebrow>
+            </Reveal>
             <RollingText
               as="h2"
               text={section.heading}
@@ -193,17 +184,24 @@ export function ServicesSectionContent({
                 "text-[clamp(2.4rem,5.2vw,3.9rem)] leading-[0.98] tracking-[0.008em]",
               )}
             />
-          </div>
 
-          {section.standfirst && (
-            <div className="lg:col-span-5">
-              <Reveal delay={0.1}>
+            {section.standfirst && (
+              <Reveal delay={0.1} className="mt-8">
                 <p className="max-w-[46ch] border-l-2 border-primary/40 pl-4 font-sans text-[15px] leading-[1.7] text-foreground-subtle">
                   {section.standfirst}
                 </p>
               </Reveal>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* The same services as the rows below, as one connected system. */}
+          <Section3D
+            scene={{
+              kind: "services",
+              titles: services.slice(0, 5).map((service) => service.title),
+            }}
+            className="h-[290px] sm:h-[340px] lg:col-span-6 lg:h-[380px]"
+          />
         </div>
 
         <ScrollRule className="mt-10" />

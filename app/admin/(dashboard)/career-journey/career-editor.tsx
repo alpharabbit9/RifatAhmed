@@ -158,7 +158,7 @@ function LogoPicker({
               onError(null);
               onChange(null);
             }}
-            className={cn(iconButtonClass, "hover:border-primary/50 hover:text-primary")}
+            className={cn(iconButtonClass, "hover:border-primary/50 hover:text-accent-text")}
             aria-label="Remove logo"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -540,7 +540,7 @@ function EntryRow({
                 onClick={() => setConfirmingDelete(true)}
                 className={cn(
                   iconButtonClass,
-                  "hover:border-primary/50 hover:text-primary",
+                  "hover:border-primary/50 hover:text-accent-text",
                 )}
               >
                 <Trash2 className="h-3.5 w-3.5" />

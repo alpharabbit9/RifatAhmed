@@ -128,6 +128,11 @@ export function SmoothScroll() {
       // Keep the address bar and back button in step with the scroll, which
       // is what the default jump would have done for us.
       window.history.pushState(null, "", hash);
+      // The default jump also moves the keyboard's starting point. Only
+      // targets that opted in with `tabindex` can take it (the skip link's).
+      if (target.hasAttribute("tabindex")) {
+        (target as HTMLElement).focus({ preventScroll: true });
+      }
     };
 
     document.addEventListener("click", onClick, true);

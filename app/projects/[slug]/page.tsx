@@ -17,7 +17,11 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCaseStudyProject } from "@/features/projects/data";
+import { FooterSection } from "@/features/footer/footer-section";
+import {
+  getCaseStudyProject,
+  getShowcaseProjects,
+} from "@/features/projects/data";
 import { ProjectCaseStudy } from "@/features/projects/detail/project-case-study";
 import { toMetaDescription } from "@/lib/site";
 
@@ -68,11 +72,30 @@ export default async function ProjectCaseStudyPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await loadProject(slug);
+  const [project, published] = await Promise.all([
+    loadProject(slug),
+    getShowcaseProjects(),
+  ]);
 
   if (!project) {
     notFound();
   }
 
-  return <ProjectCaseStudy project={project} />;
+  // The one after this in the archive's own order, wrapping at the end. A
+  // draft preview isn't in the list (-1), which lands on the first project.
+  const position = published.findIndex(
+    (item) => item.projectUrl === `/projects/${slug}`,
+  );
+  const next = published[(position + 1) % published.length];
+  const hasNext = next && next.projectUrl !== `/projects/${slug}`;
+
+  return (
+    <>
+      <ProjectCaseStudy
+        project={project}
+        next={hasNext ? { title: next.title, href: next.projectUrl } : null}
+      />
+      <FooterSection />
+    </>
+  );
 }

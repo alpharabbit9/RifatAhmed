@@ -33,7 +33,7 @@ export const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         <span
           className={cn(
             "flex h-5 w-5 items-center justify-center",
-            active ? "text-primary" : "text-foreground-muted",
+            active ? "text-accent-text" : "text-foreground-muted",
           )}
         >
           {icon}

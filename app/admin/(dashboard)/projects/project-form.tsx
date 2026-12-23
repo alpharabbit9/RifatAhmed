@@ -16,11 +16,11 @@
  *    exists; abandoning the form removes whatever was uploaded in the session.
  *
  *  · "Use on card" picks the showcase image — the one shot the
- *    ProjectShowcaseCard displays. The rest stay in the gallery for the case
+ *    the project card displays. The rest stay in the gallery for the case
  *    study page. The pick is tracked by storage path, which survives the save
  *    (a brand-new image has no row id yet).
  *
- * The live preview renders the real `<ProjectShowcaseCard>` against the
+ * The live preview renders the real `<ProjectGridCard>` against the
  * current form state, so what the admin approves is literally what ships.
  */
 
@@ -59,8 +59,8 @@ import {
   FEATURE_ICON_NAMES,
   getFeatureIcon,
 } from "@/features/projects/icons";
-import { ProjectShowcaseCard } from "@/features/projects/project-showcase-card";
-import { uploadProjectImage } from "@/features/projects/upload";
+import { ProjectGridCard } from "@/features/projects/project-grid-card";
+import { uploadProjectImage, uploadProjectVideo } from "@/features/projects/upload";
 import type {
   ProjectFeatureInput,
   ProjectHighlightInput,
@@ -236,7 +236,7 @@ function FeatureRows({
                   </label>
                   <div className="flex items-center gap-2">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border-light">
-                      <Icon className="h-5 w-5 text-primary" strokeWidth={1.6} />
+                      <Icon className="h-5 w-5 text-accent-text" strokeWidth={1.6} />
                     </span>
                     <select
                       id={`feature-icon-${index}`}
@@ -477,7 +477,7 @@ function ImageManager({
                       className={cn(
                         ghostButtonClass,
                         "h-9 px-3 text-[12px]",
-                        isShowcase && "border-primary text-primary opacity-100",
+                        isShowcase && "border-primary text-accent-text opacity-100",
                       )}
                     >
                       {isShowcase ? (
@@ -558,7 +558,7 @@ function HighlightRows({
                   </label>
                   <div className="flex items-center gap-2">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border-light">
-                      <Icon className="h-5 w-5 text-primary" strokeWidth={1.6} />
+                      <Icon className="h-5 w-5 text-accent-text" strokeWidth={1.6} />
                     </span>
                     <select
                       id={`highlight-icon-${index}`}
@@ -637,6 +637,91 @@ function HighlightRows({
 /* Form                                                                       */
 /* -------------------------------------------------------------------------- */
 
+/* -------------------------------------------------------------------------- */
+/* Demo video                                                                 */
+/* -------------------------------------------------------------------------- */
+
+function VideoField({
+  url,
+  projectFolder,
+  onChange,
+  onUploaded,
+  onError,
+}: {
+  url: string | null;
+  projectFolder: string;
+  onChange: (url: string | null) => void;
+  onUploaded: (path: string) => void;
+  onError: (message: string | null) => void;
+}) {
+  const [uploading, setUploading] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+
+    setUploading(true);
+    onError(null);
+
+    const result = await uploadProjectVideo(file, projectFolder);
+    if (result.ok) {
+      onUploaded(result.image.storage_path);
+      onChange(result.image.url);
+    } else {
+      onError(result.error);
+    }
+
+    setUploading(false);
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className={primaryButtonClass}
+        >
+          {uploading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {uploading ? "Uploading…" : url ? "Replace video" : "Upload video"}
+        </button>
+        {url && (
+          <button
+            type="button"
+            onClick={() => onChange(null)}
+            className={ghostButtonClass}
+          >
+            Remove video
+          </button>
+        )}
+        <input
+          ref={inputRef}
+          type="file"
+          accept="video/mp4,video/webm"
+          hidden
+          onChange={(event) => void handleFile(event.target.files?.[0])}
+        />
+        <p className={hintClass}>MP4 or WebM up to 20 MB. About 30 seconds works best.</p>
+      </div>
+
+      {url && (
+        <video
+          key={url}
+          src={url}
+          controls
+          muted
+          playsInline
+          preload="metadata"
+          aria-label="Demo video preview"
+          className="aspect-video w-full max-w-[420px] rounded-[12px] border border-border bg-black"
+        />
+      )}
+    </div>
+  );
+}
+
 export function ProjectForm({
   project,
   technologySuggestions,
@@ -665,6 +750,9 @@ export function ProjectForm({
   const [role, setRole] = React.useState(project?.role ?? "");
   const [liveDemo, setLiveDemo] = React.useState(project?.live_demo_url ?? "");
   const [sourceCode, setSourceCode] = React.useState(project?.source_code_url ?? "");
+  const [videoUrl, setVideoUrl] = React.useState<string | null>(
+    project?.video_url ?? null,
+  );
   const [status, setStatus] = React.useState<ProjectStatus>(project?.status ?? "draft");
   const [featured, setFeatured] = React.useState(project?.featured ?? true);
 
@@ -722,6 +810,7 @@ export function ProjectForm({
       images.find((image) => imageKey(image) === showcaseKey)?.url ??
       images[0]?.url ??
       null,
+    previewVideo: videoUrl ?? undefined,
     features: features
       .filter((feature) => feature.title.trim())
       .map((feature) => ({
@@ -751,6 +840,7 @@ export function ProjectForm({
       role,
       live_demo_url: liveDemo,
       source_code_url: sourceCode,
+      video_url: videoUrl,
       status,
       featured,
       // One paragraph per line; blank lines are dropped by the action.
@@ -854,7 +944,9 @@ export function ProjectForm({
               <p className="mb-6 px-6 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground-subtle">
                 Card preview
               </p>
-              <ProjectShowcaseCard project={preview} />
+              <div className="mx-auto max-w-[400px] px-6">
+                <ProjectGridCard project={preview} compact headingAs="h3" />
+              </div>
             </div>
           </motion.div>
         )}
@@ -950,6 +1042,19 @@ export function ProjectForm({
           projectFolder={folder}
           onChange={setImages}
           onShowcaseChange={setShowcaseKey}
+          onUploaded={(path) => sessionUploads.current.push(path)}
+          onError={setError}
+        />
+      </Panel>
+
+      <Panel
+        title="Demo video"
+        description="Optional. A short clip that plays silently as the card's thumbnail and opens the case study's gallery."
+      >
+        <VideoField
+          url={videoUrl}
+          projectFolder={folder}
+          onChange={setVideoUrl}
           onUploaded={(path) => sessionUploads.current.push(path)}
           onError={setError}
         />

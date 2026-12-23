@@ -24,6 +24,8 @@ import * as React from "react";
 import Image from "next/image";
 import { ArrowUpRight, Building2, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SectionEyebrow } from "@/components/ui/section-eyebrow";
+import { Section3D } from "@/components/motion/three/section-3d";
 import { TechPill } from "@/components/ui";
 import { RollingText } from "@/components/motion/rolling-text";
 import {
@@ -191,7 +193,7 @@ function TimelineEntry({
                     href={entry.company_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-primary ring-brand"
+                    className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-accent-text ring-brand"
                   >
                     {entry.company}
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -225,7 +227,7 @@ function TimelineEntry({
 
             {isCurrent && (
               <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 font-sans text-[0.63rem] font-semibold uppercase tracking-[0.14em] text-foreground sm:inline-flex">
-                <span className="h-1 w-1 rounded-full bg-primary" />
+                <span className="h-1 w-1 rounded-full bg-accent-text" />
                 Present
               </span>
             )}
@@ -246,7 +248,7 @@ function TimelineEntry({
                 >
                   <span
                     aria-hidden
-                    className="mt-[8px] h-px w-3 shrink-0 bg-primary/70"
+                    className="mt-[8px] h-px w-3 shrink-0 bg-accent-text/70"
                   />
                   <span className="max-w-[66ch]">{highlight}</span>
                 </li>
@@ -278,17 +280,38 @@ function TimelineEntry({
 /* Section                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/** The most orbits that stay readable; longer careers keep the latest years. */
+const MAX_YEARS = 5;
+
+/** Every year from the first role to today, and which of them had a role. */
+function careerYears(entries: CareerEntry[]) {
+  const current = new Date().getFullYear();
+  const year = (date: string | null) => Number(date?.slice(0, 4)) || null;
+  const spans = entries.flatMap((entry) => {
+    const from = year(entry.start_date);
+    return from ? [{ from, to: year(entry.end_date) ?? current }] : [];
+  });
+  const first = Math.min(current, ...spans.map((span) => span.from));
+  const all = Array.from({ length: current - first + 1 }, (_, i) => first + i);
+  const years = all.slice(-MAX_YEARS);
+
+  return {
+    years: years.map(String),
+    worked: years
+      .filter((value) => spans.some(({ from, to }) => value >= from && value <= to))
+      .map(String),
+  };
+}
+
 export interface CareerContentProps {
   section: CareerSection;
   entries: CareerEntry[];
   /** Numbered eyebrow — Projects is "04", so the timeline is "05". */
-  index?: string;
 }
 
 export function CareerSectionContent({
   section,
   entries,
-  index = "05",
 }: CareerContentProps) {
   // Nothing to show — render nothing rather than an empty chapter. An empty
   // table means the admin cleared it on purpose (see data.ts).
@@ -323,15 +346,7 @@ export function CareerSectionContent({
 
       <div className={cn(CONTAINER, "relative z-10")}>
         <Reveal amount={0.6} distance={16}>
-          <p className="flex items-center gap-4">
-            <span className="font-display text-[13px] leading-none text-primary">
-              {index}
-            </span>
-            <span className="h-px w-10 bg-primary/60" />
-            <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-foreground-subtle">
-              {section.eyebrow}
-            </span>
-          </p>
+          <SectionEyebrow>{section.eyebrow}</SectionEyebrow>
         </Reveal>
 
         <div className="mt-8 grid gap-x-6 gap-y-6 lg:grid-cols-12 lg:items-end">
@@ -360,19 +375,27 @@ export function CareerSectionContent({
 
         <ScrollRule className="mt-10" />
 
-        <ParallaxLayer depth={-18}>
-          {/* Capped: the card measure stays editorial instead of stretching
-              the description across the full 1440 container. */}
-          <ol className="mt-10 lg:mt-14 lg:max-w-[980px]">
-            {entries.map((entry, entryIndex) => (
-              <TimelineEntry
-                key={entry.id}
-                entry={entry}
-                isLast={entryIndex === entries.length - 1}
-              />
-            ))}
-          </ol>
-        </ParallaxLayer>
+        <div className="mt-10 grid gap-x-10 gap-y-10 lg:mt-14 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <ParallaxLayer depth={-18}>
+            {/* Capped: the card measure stays editorial instead of stretching
+                the description across the full 1440 container. */}
+            <ol className="lg:max-w-[980px]">
+              {entries.map((entry, entryIndex) => (
+                <TimelineEntry
+                  key={entry.id}
+                  entry={entry}
+                  isLast={entryIndex === entries.length - 1}
+                />
+              ))}
+            </ol>
+          </ParallaxLayer>
+
+          {/* Follows the reader down a long timeline. */}
+          <Section3D
+            scene={{ kind: "years", ...careerYears(entries) }}
+            className="h-[280px] sm:h-[340px] xl:sticky xl:top-[calc(50vh-170px)] xl:self-start"
+          />
+        </div>
       </div>
     </ParallaxScene>
   );

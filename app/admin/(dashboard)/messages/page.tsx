@@ -18,7 +18,7 @@ export default async function AdminMessagesPage() {
         <p className="label-overline">Contact</p>
         <h1 className="mt-2 font-display text-3xl text-foreground">Messages</h1>
         <div className="mt-6 rounded-[18px] border border-border bg-surface p-6">
-          <p className="text-sm text-primary">
+          <p className="text-sm text-accent-text">
             Couldn&apos;t load messages: {error.message}
           </p>
           <p className="mt-2 text-sm text-foreground-subtle">

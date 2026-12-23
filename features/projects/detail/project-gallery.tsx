@@ -25,7 +25,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EASE_EDITORIAL } from "@/components/motion/scroll-reveal";
 import {
@@ -81,6 +81,21 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
   const count = images.length;
   const active = images[index] ?? null;
   const hasStrip = count > 1;
+  // Past this the dots crowd out the thumbnails, so a count replaces them.
+  const showDots = count <= 6;
+  const stripRef = React.useRef<HTMLUListElement>(null);
+
+  // Keep the current thumbnail in view when the arrows move past the edge.
+  // Scrolls the strip only: `scrollIntoView` could move the page as well.
+  React.useEffect(() => {
+    const strip = stripRef.current;
+    const item = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !item) return;
+    strip.scrollTo({
+      left: item.offsetLeft - (strip.clientWidth - item.clientWidth) / 2,
+      behavior: reduce ? "auto" : "smooth",
+    });
+  }, [index, reduce]);
 
   /** Jump to an absolute position — a thumbnail or a dot. */
   const select = React.useCallback(
@@ -117,6 +132,11 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
       step(1);
     }
   };
+
+  const nameOf = (position: number) =>
+    images[position]?.video
+      ? "the demo video"
+      : `screenshot ${position + 1} of ${count}`;
 
   const altFor = (image: CaseStudyImage, position: number) =>
     image.alt?.trim()
@@ -166,13 +186,30 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
                  softer swap. */
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={active.url}
+                  key={active.video ?? active.url}
                   initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
                   className="absolute inset-0"
                 >
+                  {active.video ? (
+                    <video
+                      src={active.video}
+                      poster={active.url || undefined}
+                      aria-label={altFor(active, index)}
+                      autoPlay={!reduce}
+                      controls
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="h-full w-full object-contain"
+                      onError={() =>
+                        setBroken((current) => ({ ...current, [index]: true }))
+                      }
+                    />
+                  ) : (
                   <Image
                     src={active.url}
                     alt={altFor(active, index)}
@@ -186,6 +223,7 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
                       setBroken((current) => ({ ...current, [index]: true }))
                     }
                   />
+                  )}
                 </motion.div>
               </AnimatePresence>
             ) : (
@@ -199,8 +237,9 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
       {hasStrip && (
         <div className="mt-[clamp(14px,1.8vh,22px)] flex items-start gap-4">
           <ul
+            ref={stripRef}
             className={cn(
-              "flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1",
+              "relative flex min-w-0 flex-1 gap-3 overflow-x-auto pb-1",
               "snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             )}
           >
@@ -209,13 +248,13 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
 
               return (
                 <li
-                  key={image.url}
+                  key={image.video ?? image.url}
                   className="w-[calc(25%-0.5625rem)] min-w-[104px] shrink-0 snap-start"
                 >
                   <button
                     type="button"
                     onClick={() => select(position)}
-                    aria-label={`Show screenshot ${position + 1} of ${count}`}
+                    aria-label={`Show ${nameOf(position)}`}
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
                       "ring-brand relative block w-full overflow-hidden rounded-[10px]",
@@ -231,6 +270,7 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
                       } as React.CSSProperties
                     }
                   >
+                    {image.url && (
                     <Image
                       src={image.url}
                       alt=""
@@ -243,6 +283,15 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
                         isActive ? "opacity-100" : "opacity-60 hover:opacity-85",
                       )}
                     />
+                    )}
+                    {image.video && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 m-auto flex h-8 w-8 items-center justify-center rounded-full bg-black/80 text-foreground"
+                      >
+                        <Play className="h-3.5 w-3.5 translate-x-px fill-current" />
+                      </span>
+                    )}
                   </button>
                 </li>
               );
@@ -259,13 +308,22 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
               </GalleryButton>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            {!showDots && (
+              <p
+                aria-hidden
+                className="font-sans text-[12.5px] tabular-nums text-foreground-subtle"
+              >
+                {index + 1} / {count}
+              </p>
+            )}
+
+            <div className={cn("flex items-center gap-1.5", !showDots && "hidden")}>
               {images.map((image, position) => (
                 <button
-                  key={`dot-${image.url}`}
+                  key={`dot-${image.video ?? image.url}`}
                   type="button"
                   onClick={() => select(position)}
-                  aria-label={`Go to screenshot ${position + 1}`}
+                  aria-label={`Go to ${nameOf(position)}`}
                   aria-current={position === index ? "true" : undefined}
                   className="ring-brand flex h-3.5 w-3.5 items-center justify-center rounded-full"
                 >
@@ -289,7 +347,7 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
       {/* Screen-reader narration for a swap that is otherwise purely visual. */}
       {hasStrip && (
         <p aria-live="polite" className="sr-only">
-          {`Screenshot ${index + 1} of ${count}`}
+          {`Showing ${nameOf(index)}`}
         </p>
       )}
     </div>
@@ -311,7 +369,7 @@ function GalleryButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "ring-brand flex h-9 w-9 items-center justify-center rounded-full",
+        "ring-brand flex h-11 w-11 items-center justify-center rounded-full",
         // Class, not inline style — otherwise the hover state can't win.
         "border border-[rgba(248,241,231,0.10)] text-[rgba(248,241,231,0.72)]",
         "transition-colors duration-300",

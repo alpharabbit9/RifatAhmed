@@ -121,7 +121,7 @@ function ErrorBanner({ error }: { error: string | null }) {
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.22, ease: EASE }}
           role="alert"
-          className="overflow-hidden text-sm text-primary"
+          className="overflow-hidden text-sm text-accent-text"
         >
           {error}
         </motion.p>
@@ -396,7 +396,7 @@ function EducationRow({
         </form>
       ) : (
         <div className="flex flex-wrap items-center gap-4 p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
             <GraduationCap className="h-4 w-4" />
           </span>
 
@@ -658,7 +658,7 @@ function SkillChip({
           aria-label={`Remove ${skill.label}`}
           disabled={isPending}
           onClick={() => run(() => deleteSkill(skill.id))}
-          className="flex h-6 w-6 items-center justify-center text-foreground-subtle transition-colors hover:text-primary disabled:opacity-25"
+          className="flex h-6 w-6 items-center justify-center text-foreground-subtle transition-colors hover:text-accent-text disabled:opacity-25"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -692,7 +692,7 @@ function IconPicker({ defaultValue }: { defaultValue: string }) {
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
                 active
-                  ? "border-primary bg-accent-soft text-primary"
+                  ? "border-primary bg-accent-soft text-accent-text"
                   : "border-border text-foreground-subtle hover:border-foreground/35 hover:text-foreground",
               )}
             >
@@ -804,7 +804,7 @@ function GroupCard({
       ) : (
         <div className="flex flex-col gap-4 p-4">
           <div className="flex flex-wrap items-start gap-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
               <Icon className="h-4 w-4" />
             </span>
 
@@ -1038,7 +1038,7 @@ export function AboutEditor({ about, education, groups }: AboutEditorProps) {
           href="/#about"
           target="_blank"
           rel="noreferrer"
-          className="text-foreground underline decoration-primary/60 underline-offset-4 hover:text-primary"
+          className="text-foreground underline decoration-primary/60 underline-offset-4 hover:text-accent-text"
         >
           About section
         </a>{" "}

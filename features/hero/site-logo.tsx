@@ -31,7 +31,9 @@ export async function SiteLogo() {
         height={38}
         priority
         unoptimized={isVectorImage(logoUrl)}
-        className="h-9 w-9 object-contain transition-transform group-hover:scale-105"
+        // `screen` drops the black plate baked into the uploaded mark, which
+        // otherwise shows as a square against the navbar.
+        className="h-9 w-9 object-contain contrast-[1.35] mix-blend-screen transition-transform group-hover:scale-105"
       />
     </Link>
   );

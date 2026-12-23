@@ -64,19 +64,15 @@ const CONTAINER =
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 /** Burgundy pulled toward cream — the same back-link tint `/projects` uses. */
-const ACCENT_TINT = "color-mix(in srgb, var(--primary) 60%, var(--foreground))";
+const ACCENT_TINT = "var(--accent-text)";
 
 /**
  * The heading's accent words.
  *
- * Everywhere else on the site the accent is `var(--primary)` flat, because it
- * is sitting on Deep Black. Here it sits on a photograph of a brown-black
- * wall, and #5b0f18 against that is barely a colour — the line reads as a
- * smudge rather than as a second half of the sentence. Pulling a fifth of the
- * way to cream restores the separation without turning the burgundy pink.
+ * The same display accent every other headline uses — light enough to hold
+ * against the photographed wall as well as against Deep Black.
  */
-const HEADING_ACCENT =
-  "color-mix(in srgb, var(--primary-hover) 90%, var(--foreground))";
+const HEADING_ACCENT = "var(--accent-display)";
 
 /**
  * Certificates enter in sequence, but the delay stops accumulating after the
@@ -341,10 +337,10 @@ function HungCertificate({
           </span>
 
           {(achievement.issuer || issued) && (
-            <span className="mt-[7px] block font-sans text-[10.5px] uppercase tracking-[0.16em] text-[rgba(248,241,231,0.38)] transition-colors duration-500 group-hover:text-[rgba(248,241,231,0.6)]">
+            <span className="mt-[7px] block font-sans text-[11px] uppercase tracking-[0.16em] text-[rgba(248,241,231,0.62)] transition-colors duration-500 group-hover:text-[rgba(248,241,231,0.8)]">
               {achievement.issuer}
               {achievement.issuer && issued && (
-                <span aria-hidden className="px-1.5 text-primary">
+                <span aria-hidden className="px-1.5 text-accent-text">
                   ·
                 </span>
               )}
@@ -378,15 +374,12 @@ export interface AchievementsGalleryProps {
   achievements: Achievement[];
   /** Whose wall this is — alt text and the typeset plate's "awarded to". */
   holder: string;
-  /** Numbered eyebrow, in site order — Services is "06", this is "07". */
-  index?: string;
 }
 
 export function AchievementsGallery({
   section,
   achievements,
   holder,
-  index = "07",
 }: AchievementsGalleryProps) {
   /** Index of the certificate in the viewer; -1 when it is closed. */
   const [openIndex, setOpenIndex] = React.useState(-1);
@@ -465,9 +458,6 @@ export function AchievementsGallery({
                 aria-hidden
                 className="h-px w-8 bg-[rgba(248,241,231,0.28)] sm:w-12"
               />
-              <span className="font-display text-[13px] leading-none text-[rgba(248,241,231,0.55)]">
-                {index}
-              </span>
               <span
                 className={cn(
                   "font-sans text-[11.5px] font-semibold uppercase tracking-[0.18em] sm:text-[13px]",

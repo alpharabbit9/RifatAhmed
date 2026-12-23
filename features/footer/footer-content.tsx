@@ -26,6 +26,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Section3D } from "@/components/motion/three/section-3d";
 import type { SocialLink } from "@/features/footer/data";
 import {
   Reveal,
@@ -103,7 +104,7 @@ function BackToTop() {
     <button
       type="button"
       onClick={handleClick}
-      className="group flex items-center gap-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-subtle transition-colors hover:text-primary ring-brand"
+      className="group flex items-center gap-2.5 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground-subtle transition-colors hover:text-accent-text ring-brand"
     >
       Back to top
       <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(248,241,231,0.18)] transition-colors group-hover:border-primary">
@@ -154,19 +155,24 @@ export function FooterContent({
         data-fx="counter"
         className="relative z-10 select-none pt-[clamp(48px,7vw,88px)]"
       >
+        {/* The hero's orbits again, now around the name. */}
+        <Section3D
+          scene={{ kind: "name" }}
+          className="absolute inset-x-0 -bottom-[clamp(28px,4vw,56px)] top-[clamp(20px,3vw,32px)] z-10"
+        />
         <ScrollMarquee distance={-18}>
           {Array.from({ length: 4 }).map((_, index) => (
             <span
               key={index}
               className="whitespace-nowrap pr-10 font-display text-[clamp(3.5rem,10vw,9rem)] leading-[0.9] text-transparent [-webkit-text-stroke:1px_rgba(248,241,231,0.13)]"
             >
-              {name} <span className="text-primary/25">&bull;</span>{" "}
+              {name} <span className="text-accent-display/40">&bull;</span>{" "}
             </span>
           ))}
         </ScrollMarquee>
       </div>
 
-      <div className="relative z-10 px-[clamp(24px,7.5vw,110px)] pb-10 pt-[clamp(40px,5vw,72px)]">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[max(20px,5vw)] pb-10 xl:px-[60px] pt-[clamp(40px,5vw,72px)]">
         <div data-fx="rise" className="grid gap-[clamp(36px,4vw,64px)] md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.9fr_1fr]">
           {/* Brand ---------------------------------------------------------- */}
           <Reveal amount={0.2}>
@@ -178,7 +184,7 @@ export function FooterContent({
             </p>
             <a
               href={`mailto:${email}`}
-              className="mt-5 inline-flex items-center gap-2 font-sans text-[14px] text-foreground-muted underline-offset-4 transition-colors hover:text-primary hover:underline"
+              className="mt-5 inline-flex items-center gap-2 font-sans text-[14px] text-foreground-muted underline-offset-4 transition-colors hover:text-accent-text hover:underline"
             >
               <Mail className="h-4 w-4" />
               {email}
@@ -191,15 +197,15 @@ export function FooterContent({
             <RevealGroup
               stagger={0.06}
               delayChildren={0.12}
-              className="mt-5 flex flex-col gap-3"
+              className="mt-4 flex flex-col gap-1"
             >
               {NAV_LINKS.map((link) => (
                 <RevealItem key={link.label} distance={14}>
                   <Link
                     href={link.href}
-                    className="group inline-flex items-center gap-2 font-sans text-[14px] text-[rgba(248,241,231,0.7)] transition-colors hover:text-foreground"
+                    className="group inline-flex items-center py-1.5 font-sans text-[14px] text-[rgba(248,241,231,0.7)] transition-colors hover:text-foreground"
                   >
-                    <span className="h-px w-0 bg-primary transition-all duration-200 group-hover:w-4" />
+                    <span className="h-px w-0 bg-accent-text transition-all duration-200 group-hover:mr-2 group-hover:w-4" />
                     {link.label}
                   </Link>
                 </RevealItem>
@@ -209,13 +215,14 @@ export function FooterContent({
 
           {/* Connect -------------------------------------------------------- */}
           <Reveal amount={0.2} delay={0.16}>
-            <ColumnLabel>Connect</ColumnLabel>
+            {/* Nothing to list, nothing to say: setup hints belong in /admin. */}
+            {socials.length > 0 && <ColumnLabel>Connect</ColumnLabel>}
 
-            {socials.length > 0 ? (
+            {socials.length > 0 && (
               <RevealGroup
                 stagger={0.06}
                 delayChildren={0.12}
-                className="mt-5 flex flex-col gap-3"
+                className="mt-4 flex flex-col gap-1"
               >
                 {socials.map((social) => {
                   const Icon = iconFor(social.platform);
@@ -225,9 +232,9 @@ export function FooterContent({
                         href={social.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="group inline-flex items-center gap-2.5 font-sans text-[14px] text-[rgba(248,241,231,0.7)] transition-colors hover:text-foreground"
+                        className="group inline-flex items-center gap-2.5 py-1.5 font-sans text-[14px] text-[rgba(248,241,231,0.7)] transition-colors hover:text-foreground"
                       >
-                        <Icon className="h-4 w-4 text-foreground-subtle transition-colors group-hover:text-primary" />
+                        <Icon className="h-4 w-4 text-foreground-subtle transition-colors group-hover:text-accent-text" />
                         {social.platform}
                         <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-y-0.5" />
                       </a>
@@ -235,40 +242,32 @@ export function FooterContent({
                   );
                 })}
               </RevealGroup>
-            ) : (
-              <p className="mt-5 max-w-[220px] font-sans text-[13px] leading-[1.6] text-foreground-subtle">
-                Add social links in the admin panel and they&apos;ll appear
-                here.
-              </p>
             )}
           </Reveal>
 
           {/* Resume --------------------------------------------------------- */}
           <Reveal amount={0.2} delay={0.24}>
-            <ColumnLabel>Resume</ColumnLabel>
-            <p className="mt-5 max-w-[260px] font-sans text-[14px] leading-[1.65] text-[rgba(248,241,231,0.7)]">
-              Prefer the one-page version? Grab the full CV.
-            </p>
-
-            {resumeUrl ? (
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-sweep group mt-5 inline-flex h-12 items-stretch rounded-[4px] border border-foreground ring-brand [--sweep:var(--primary)]"
-              >
-                <span className="flex items-center gap-2 px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-foreground">
-                  <FileText className="h-4 w-4" />
-                  Download CV
-                </span>
-                <span className="flex w-12 shrink-0 items-center justify-center bg-primary text-primary-foreground transition-colors duration-300 group-hover:bg-primary-hover">
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </span>
-              </a>
-            ) : (
-              <p className="mt-5 font-sans text-[13px] text-foreground-subtle">
-                Resume upload pending.
-              </p>
+            {resumeUrl && (
+              <>
+                <ColumnLabel>Resume</ColumnLabel>
+                <p className="mt-5 max-w-[260px] font-sans text-[14px] leading-[1.65] text-[rgba(248,241,231,0.7)]">
+                  Prefer the one-page version? Grab the full CV.
+                </p>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-sweep group mt-5 inline-flex h-12 items-stretch rounded-[4px] border border-foreground ring-brand [--sweep:var(--primary)]"
+                >
+                  <span className="flex items-center gap-2 px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-foreground">
+                    <FileText className="h-4 w-4" />
+                    Download CV
+                  </span>
+                  <span className="flex w-12 shrink-0 items-center justify-center bg-primary text-primary-foreground transition-colors duration-300 group-hover:bg-primary-hover">
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </>
             )}
           </Reveal>
         </div>

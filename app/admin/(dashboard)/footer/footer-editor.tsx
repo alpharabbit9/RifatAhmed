@@ -164,7 +164,7 @@ function SocialRow({
         </form>
       ) : (
         <div className="flex flex-wrap items-center gap-4 p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
             <Link2 className="h-4 w-4" />
           </span>
 
@@ -176,7 +176,7 @@ function SocialRow({
               href={link.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 truncate text-[13px] text-foreground-subtle transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1.5 truncate text-[13px] text-foreground-subtle transition-colors hover:text-accent-text"
             >
               {link.url}
               <ExternalLink className="h-3 w-3 shrink-0" />
@@ -234,7 +234,7 @@ function SocialRow({
                 type="button"
                 aria-label={`Delete ${link.platform}`}
                 onClick={() => setConfirmingDelete(true)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-border-light text-foreground-subtle transition-colors hover:border-primary/50 hover:text-primary"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border-light text-foreground-subtle transition-colors hover:border-primary/50 hover:text-accent-text"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -335,7 +335,7 @@ function ResumePanel({
     <div className="flex flex-col gap-5">
       {resumeUrl ? (
         <div className="flex flex-wrap items-center gap-4 rounded-[14px] border border-border bg-background p-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
             <FileText className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
@@ -346,7 +346,7 @@ function ResumePanel({
               href={resumeUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-[13px] text-foreground-subtle transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1.5 text-[13px] text-foreground-subtle transition-colors hover:text-accent-text"
             >
               View current PDF
               <ExternalLink className="h-3 w-3" />
@@ -386,7 +386,7 @@ function ResumePanel({
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-border-light px-4 text-[13px] text-foreground-subtle transition-colors hover:border-primary/50 hover:text-primary"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-border-light px-4 text-[13px] text-foreground-subtle transition-colors hover:border-primary/50 hover:text-accent-text"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Remove
@@ -472,7 +472,7 @@ export function FooterEditor({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             role="alert"
-            className="mt-5 rounded-md border border-primary/40 bg-accent-soft px-4 py-3 text-sm text-primary"
+            className="mt-5 rounded-md border border-primary/40 bg-accent-soft px-4 py-3 text-sm text-accent-text"
           >
             {error}
           </motion.p>

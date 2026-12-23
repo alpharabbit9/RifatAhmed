@@ -28,6 +28,13 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/avif",
 ] as const;
 
+/** A card thumbnail loops silently, so it should be a short clip. */
+export const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/webm"] as const;
+
+/** The home page's grid: two rows of three. */
+export const HOME_PROJECT_LIMIT = 6;
+
 /** URL-safe handle for `/projects/<slug>`. */
 export function slugify(value: string): string {
   return (

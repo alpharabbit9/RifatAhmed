@@ -87,7 +87,7 @@ export function ProjectHero({ project }: { project: CaseStudyProject }) {
       )}
 
       {project.description && (
-        <p className="mt-[clamp(18px,2.4vh,28px)] max-w-[550px] font-sans text-[17px] leading-[1.6] text-[rgba(248,241,231,0.70)] sm:text-[17.5px]">
+        <p className="mt-[clamp(18px,2.4vh,28px)] max-w-[550px] lg:mb-[clamp(24px,3.5vh,40px)] font-sans text-[17px] leading-[1.6] text-[rgba(248,241,231,0.70)] sm:text-[17.5px]">
           {project.description}
         </p>
       )}

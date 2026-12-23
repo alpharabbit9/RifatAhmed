@@ -15,6 +15,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { NotchNavbar } from "@/components/ui/notch-navbar";
+import { SectionEyebrow } from "@/components/ui/section-eyebrow";
 import { Reveal } from "@/components/motion/scroll-reveal";
 import { FooterSection } from "@/features/footer/footer-section";
 import { SiteLogo } from "@/features/hero/site-logo";
@@ -30,7 +31,7 @@ const CONTAINER =
   "mx-auto w-full max-w-[1440px] px-[max(20px,5vw)] xl:px-[60px]";
 
 /** Burgundy pulled toward cream — the shared link tint. */
-const ACCENT_TINT = "color-mix(in srgb, var(--primary) 60%, var(--foreground))";
+const ACCENT_TINT = "var(--accent-text)";
 
 export default function NotFound() {
   return (
@@ -46,15 +47,7 @@ export default function NotFound() {
           )}
         >
           <Reveal amount={0.4} distance={16}>
-            <p className="flex items-center gap-4">
-              <span className="font-display text-[13px] leading-none text-primary">
-                404
-              </span>
-              <span aria-hidden className="h-px w-10 bg-primary" />
-              <span className="font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground-subtle sm:text-[13px]">
-                Dead End
-              </span>
-            </p>
+            <SectionEyebrow>404 &middot; Dead end</SectionEyebrow>
           </Reveal>
 
           <Reveal amount={0.4} distance={24} delay={0.06}>
@@ -65,7 +58,7 @@ export default function NotFound() {
               )}
             >
               This page
-              <span className="text-primary"> isn&rsquo;t </span>
+              <span className="text-accent-display"> isn&rsquo;t </span>
               here.
             </h1>
           </Reveal>

@@ -164,7 +164,7 @@ function ImagePicker({
               }}
               className={cn(
                 iconButtonClass,
-                "hover:border-primary/50 hover:text-primary",
+                "hover:border-primary/50 hover:text-accent-text",
               )}
               aria-label={`Remove ${label.toLowerCase()}`}
             >

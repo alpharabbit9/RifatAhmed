@@ -42,6 +42,20 @@ export function registerGsap(): void {
     void document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
+  // So does anything that resizes the page later on. The big one: Projects
+  // swaps its vertical run for a card stack after mount, which shortens the
+  // home page by a couple of thousand pixels. Without this, every effect
+  // below it kept the old measurements and stopped part-way.
+  let height = document.body.offsetHeight;
+  const refresh = gsap
+    .delayedCall(0.2, () => ScrollTrigger.refresh())
+    .pause();
+  new ResizeObserver(() => {
+    if (document.body.offsetHeight === height) return;
+    height = document.body.offsetHeight;
+    refresh.restart(true);
+  }).observe(document.body);
+
   registered = true;
 }
 
