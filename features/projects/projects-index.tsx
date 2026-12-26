@@ -155,6 +155,7 @@ export function ProjectsIndex({ projects }: { projects: ShowcaseProject[] }) {
               <li key={project.projectUrl} className="flex">
                 <ProjectGridCard
                   project={project}
+                  position={position}
                   // Staggers the first row only; further down the page the
                   // tiles are already arriving one scroll at a time.
                   delay={position < 3 ? position * 0.08 : 0}

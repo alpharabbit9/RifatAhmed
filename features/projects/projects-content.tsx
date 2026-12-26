@@ -69,6 +69,7 @@ export function ProjectsSectionContent({
                 project={project}
                 compact
                 headingAs="h3"
+                position={position}
                 delay={(position % 3) * 0.08}
                 className="w-full"
               />

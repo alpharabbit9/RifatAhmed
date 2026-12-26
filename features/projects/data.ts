@@ -13,6 +13,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { withBuiltInProjects, getBuiltInProject } from "@/features/projects/built-in";
+import { getProjectMedia } from "@/features/projects/media";
 import { pickShowcaseImage, projectHref } from "@/features/projects/constants";
 import {
   getSampleCaseStudy,
@@ -121,6 +122,7 @@ function normaliseRow(raw: unknown): ProjectRow {
 /** Database row → the shape `<ProjectShowcaseCard>` renders. */
 export function toShowcaseProject(row: ProjectRow): ShowcaseProject {
   const showcase = pickShowcaseImage(row);
+  const media = getProjectMedia(row.slug);
 
   return {
     title: row.title,
@@ -129,7 +131,9 @@ export function toShowcaseProject(row: ProjectRow): ShowcaseProject {
     description: row.description ?? "",
     screenshot: showcase?.url ?? null,
     screenshotAlt: showcase?.alt ?? undefined,
-    previewVideo: row.video_url ?? undefined,
+    previewVideo: row.video_url ?? media?.preview,
+    demoDuration: media?.demo.duration,
+    slideCount: media?.slides.length,
     // The icon stays a string here: this runs in a Server Component, and the
     // card resolves the key to a component on the client.
     features: normaliseFeatures(row.features),
@@ -146,6 +150,9 @@ export function toShowcaseProject(row: ProjectRow): ShowcaseProject {
 export function toCaseStudyProject(row: ProjectRow): CaseStudyProject {
   const images = sortImages(row.images ?? []);
   const showcase = pickShowcaseImage(row);
+  const media = getProjectMedia(row.slug);
+  // The full demo where there is one, otherwise the card's silent clip.
+  const video = media?.demo.src ?? row.video_url;
 
   // Showcase image first — it is what the hero frame opens on, and what the
   // card on the home page already showed the visitor on the way in.
@@ -164,17 +171,19 @@ export function toCaseStudyProject(row: ProjectRow): CaseStudyProject {
     liveDemo: row.live_demo_url?.trim() ? row.live_demo_url : undefined,
     sourceCode: row.source_code_url?.trim() ? row.source_code_url : undefined,
     gallery: [
-      ...(row.video_url
+      ...(video
         ? [
             {
               url: showcase?.url ?? "",
               alt: `${row.title} demo video`,
-              video: row.video_url,
+              video,
+              duration: media?.demo.duration,
             },
           ]
         : []),
       ...ordered.map((image) => ({ url: image.url, alt: image.alt })),
     ],
+    slides: media?.slides ?? [],
     about: row.about,
     // Icons stay string keys across the RSC boundary — see ./icons.ts.
     features: row.features,

@@ -20,6 +20,7 @@
  */
 
 import type { LucideIcon } from "lucide-react";
+import type { ProjectSlide } from "@/features/projects/media";
 
 /* -------------------------------------------------------------------------- */
 /* Card-facing (presentation)                                                 */
@@ -54,6 +55,10 @@ export interface ShowcaseProject {
   screenshotAlt?: string;
   /** Short silent clip that plays over the screenshot, video-thumbnail style. */
   previewVideo?: string;
+  /** Length of the full demo on the case-study page, e.g. "2:07". */
+  demoDuration?: string;
+  /** Slides in the project's deck; 0 or absent when it has none. */
+  slideCount?: number;
   /** 2–6 render comfortably; the grid adapts to any count. */
   features: ShowcaseFeature[];
   /** Free-text labels — brand marks are resolved from the shared registry. */
@@ -93,6 +98,11 @@ export interface CaseStudyImage {
   alt: string | null;
   /** Set on a video entry; `url` is then its poster image. */
   video?: string;
+  /**
+   * Set when that video is the full demo: it waits for a click and plays with
+   * sound, where a preview clip loops silently.
+   */
+  duration?: string;
 }
 
 /**
@@ -123,6 +133,8 @@ export interface CaseStudyProject {
    * fine — the frame falls back to a burgundy placeholder.
    */
   gallery: CaseStudyImage[];
+  /** The presentation that explains the project; empty hides the section. */
+  slides?: ProjectSlide[];
   /** ABOUT THE PROJECT — one entry per paragraph. */
   about: string[];
   features: ShowcaseFeature[];

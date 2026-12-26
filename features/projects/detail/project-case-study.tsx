@@ -12,6 +12,7 @@
  *   │  back link · badge · title · subtitle · copy · metadata │ screenshot   │
  *   │                                                          gallery strip │
  *   │  ─────────────────────────────────────────────────────────────────────│
+ *   │  the project in slides (only where there is a deck)                   │
  *   │  ABOUT THE PROJECT │ KEY FEATURES │ TECH STACK + PROJECT HIGHLIGHTS    │
  *   │  ┌ CHALLENGE │ SOLUTION │ IMPACT ─ burgundy-tinted panel ────────────┐ │
  *   │  closing CTA                                                          │
@@ -39,6 +40,7 @@ import { ProjectFeatures } from "@/features/projects/detail/project-features";
 import { ProjectGallery } from "@/features/projects/detail/project-gallery";
 import { ProjectHighlights } from "@/features/projects/detail/project-highlights";
 import { BackToProjects, ProjectHero } from "@/features/projects/detail/project-hero";
+import { ProjectSlides } from "@/features/projects/detail/project-slides";
 import { ProjectStory } from "@/features/projects/detail/project-story";
 import { ProjectTechStack } from "@/features/projects/detail/project-tech-stack";
 import {
@@ -191,6 +193,17 @@ export function ProjectCaseStudy({
             <ProjectGallery images={project.gallery} title={project.title} />
           </Rise>
         </div>
+
+        {/* ── The presentation, for anyone who wants it explained ──────── */}
+        {project.slides && project.slides.length > 0 && (
+          <Rise delay={0.2}>
+            <ProjectSlides
+              slides={project.slides}
+              title={project.title}
+              className="mt-[clamp(48px,6vw,88px)]"
+            />
+          </Rise>
+        )}
 
         {/* ── Three information columns (§17) ──────────────────────────── */}
         {columns.length > 0 && (

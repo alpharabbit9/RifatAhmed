@@ -27,6 +27,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ImageOff, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DemoPlayer } from "@/features/projects/detail/demo-player";
 import { EASE_EDITORIAL } from "@/components/motion/scroll-reveal";
 import {
   ACCENT_BORDER,
@@ -122,7 +123,8 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
   );
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!hasStrip) return;
+    // On the video itself the arrows belong to the browser's seek control.
+    if (!hasStrip || event.target instanceof HTMLVideoElement) return;
 
     if (event.key === "ArrowLeft") {
       event.preventDefault();
@@ -193,7 +195,17 @@ export function ProjectGallery({ images, title, className }: ProjectGalleryProps
                   transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
                   className="absolute inset-0"
                 >
-                  {active.video ? (
+                  {active.video && active.duration ? (
+                    <DemoPlayer
+                      src={active.video}
+                      poster={active.url}
+                      label={altFor(active, index)}
+                      duration={active.duration}
+                      onError={() =>
+                        setBroken((current) => ({ ...current, [index]: true }))
+                      }
+                    />
+                  ) : active.video ? (
                     <video
                       src={active.video}
                       poster={active.url || undefined}

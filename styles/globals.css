@@ -151,10 +151,10 @@
      This rule is the fourth: the CSS transitions written directly in markup —
      the certificate wall's lighting, every hover state, the navbar underline.
      None of them is load-bearing, so collapsing the duration is safe rather
-     than jumping an element to a half-finished position. There are no
-     `@keyframes` anywhere in the project; if one is ever added, check it
-     lands somewhere sensible at `animation-duration: 0.01ms` before relying
-     on this.
+     than jumping an element to a half-finished position. The only
+     `@keyframes` are the project cards' border light, which hides itself
+     under reduced motion (features/projects/project-card.css). If another is
+     added, check it lands somewhere sensible at `animation-duration: 0.01ms`.
      --------------------------------------------------------------------- */
   @media (prefers-reduced-motion: reduce) {
     *,

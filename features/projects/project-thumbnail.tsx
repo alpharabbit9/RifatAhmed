@@ -130,7 +130,7 @@ export function ProjectThumbnail({
   return (
     <div
       ref={frameRef}
-      className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B0A0A]"
+      className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[13px] bg-[#0B0A0A]"
     >
       {src && !imageFailed ? (
         <Image
