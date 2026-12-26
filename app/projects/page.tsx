@@ -38,7 +38,8 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <main className="min-h-screen bg-background">
+      {/* Clipped so a card's border glow cannot make a phone scroll sideways. */}
+      <main className="min-h-screen overflow-x-clip bg-background">
         <NotchNavbar logo={<SiteLogo />} />
         <ProjectsIndex projects={projects} />
       </main>
